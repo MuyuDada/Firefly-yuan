@@ -325,6 +325,16 @@ export const friendsConfig: FriendLink[] = [
 		weight: 20,
 		enabled: true,
 	},
+	{
+		title: "Yukihime",
+		imgurl: "https://yukihime.dev/assets/images/moments-avatar.webp?v=20260725-avatar",
+		desc: "ソネット",
+		siteurl: "https://yukihime.dev/",
+		tags: ["Blog"],
+		weight: 0,
+		enabled: true,
+		recommended: true,
+	},
 	// {
 	// 	title: "Firefly Docs",
 	// 	imgurl: "https://docs-firefly.cuteleaf.cn/logo.png",
