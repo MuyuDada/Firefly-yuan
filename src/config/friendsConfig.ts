@@ -335,6 +335,16 @@ export const friendsConfig: FriendLink[] = [
 		enabled: true,
 		recommended: true,
 	},
+	{
+		title: "左沐の手册",
+		imgurl: "https://tu.mstzuomu.space/file/头像/1786942479049_azumahead.jpg",
+		desc: "热爱是拯救无趣人生的唯一途径",
+		siteurl: "https://azuma.mstzuomu.space",
+		tags: ["Blog"],
+		weight: 0,
+		enabled: true,
+		recommended: true,
+	},
 	// {
 	// 	title: "Firefly Docs",
 	// 	imgurl: "https://docs-firefly.cuteleaf.cn/logo.png",
