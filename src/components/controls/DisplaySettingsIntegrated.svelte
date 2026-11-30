@@ -978,7 +978,7 @@ $effect(() => {
 </script>
 
 {#if hasAnyContent}
-<div id="display-setting" class="float-panel float-panel-closed absolute transition-all w-80 right-4 px-3 pt-0 pb-3" data-floating-panel data-floating-panel-trigger="display-settings-switch" inert aria-hidden="true">
+<div id="display-setting" class="float-panel float-panel-closed absolute w-80 right-4 px-3 pt-0 pb-3" data-floating-panel data-floating-panel-trigger="display-settings-switch" inert aria-hidden="true">
 	 <!-- 滚动内层化：毛玻璃折射层挂在面板 ::before 上，面板自身不能再滚动（否则玻璃层会跟着滚走），滚动移到内层 -->
 	<div class="max-h-[80vh] overflow-y-auto custom-scrollbar">
 	<!-- Tab Bar -->

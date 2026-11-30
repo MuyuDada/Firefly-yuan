@@ -106,7 +106,9 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 </div>
 
 <script>
-	import { createWidget } from "l2d-widget";
+	// 注意：l2d-widget 内含完整 Cubism 运行时（构建产物约 650KB），静态 import 会让
+	// 每个访客的首屏都下载它。这里改为 initWidget 内部动态 import()，让 Vite 拆出独立
+	// chunk，只在真正需要初始化时（idle 且非移动端隐藏）才拉取。
 	import { DARK_MODE, LIGHT_MODE } from "@/constants/constants";
 	import { setTheme } from "@/utils/setting-utils";
 
@@ -119,6 +121,7 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 		}
 	}
 
+	// 只在看板娘真正初始化后开始观察气泡插入，避免全站 DOM 变动从首帧就被扫一遍
 	const tipObserver = new MutationObserver((mutations) => {
 		for (const m of mutations) {
 			for (const node of m.addedNodes) {
@@ -129,7 +132,6 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 			}
 		}
 	});
-	tipObserver.observe(document.body, { childList: true, subtree: true });
 
 	// 菜单动作映射
 	let currentModelIndex = 0;
@@ -158,11 +160,23 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 		},
 	};
 
-	function initWidget() {
+	async function initWidget() {
 		const container = document.getElementById("l2d-widget-container");
-		if (!container) return;
+		if (!container || container.dataset.l2dInit === "1") return;
+
+		// 响应式检查前置：移动端隐藏时连 Cubism 运行时都不下载
+		const responsive = JSON.parse(container.dataset.responsive || "{}");
+		if (responsive.hideOnMobile) {
+			const breakpoint = responsive.mobileBreakpoint || 768;
+			if (window.innerWidth <= breakpoint) {
+				container.style.display = "none";
+				return;
+			}
+		}
 
 		try {
+			const { createWidget } = await import("l2d-widget");
+
 			const models = JSON.parse(container.dataset.models || "[]");
 			const position = container.dataset.position || "bottom-left";
 			const size = JSON.parse(container.dataset.size || "300");
@@ -174,16 +188,6 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 			const transitionType = container.dataset.transitionType || undefined;
 			const menus = JSON.parse(container.dataset.menus || "{}");
 			const tips = JSON.parse(container.dataset.tips || "{}");
-			const responsive = JSON.parse(container.dataset.responsive || "{}");
-
-			// 响应式检查：移动端隐藏
-			if (responsive.hideOnMobile) {
-				const breakpoint = responsive.mobileBreakpoint || 768;
-				if (window.innerWidth <= breakpoint) {
-					container.style.display = "none";
-					return;
-				}
-			}
 
 			if (models.length === 0) {
 				console.warn("No Live2D models configured");
@@ -243,6 +247,8 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 			}
 
 			const widget = createWidget(options);
+			container.dataset.l2dInit = "1";
+			tipObserver.observe(document.body, { childList: true, subtree: true });
 
 			// 默认休息：创建后立即休眠，模型加载完成后再补一次——
 			// 库内部注册的 loaded 回调会在加载完成时把模型滑入（并排播欢迎语），
@@ -258,11 +264,26 @@ function serializeMenus(menus: Props["config"]["menus"]) {
 		}
 	}
 
-	// 确保只初始化一次
+	// 确保只初始化一次，并让出首屏主线程：等页面 idle（或 2s 兜底）再拉取运行时。
+	// 期间访客看到的只是空白容器，原本也要等 650KB 下载完才有画面，观感不降级。
+	let initScheduled = false;
+	function scheduleInit() {
+		if (initScheduled) return;
+		initScheduled = true;
+		const run = () => {
+			void initWidget();
+		};
+		if ("requestIdleCallback" in window) {
+			window.requestIdleCallback(run, { timeout: 2000 });
+		} else {
+			setTimeout(run, 1200);
+		}
+	}
+
 	if (document.readyState === "loading") {
-		document.addEventListener("DOMContentLoaded", initWidget);
+		document.addEventListener("DOMContentLoaded", scheduleInit);
 	} else {
-		initWidget();
+		scheduleInit();
 	}
 
 	// 响应式处理：窗口大小变化时显示/隐藏

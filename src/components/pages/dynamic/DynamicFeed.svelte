@@ -254,9 +254,20 @@ async function renderItems(items: DynamicData[]) {
 	}
 }
 
-function goToPage(page: number) {
+let gridFading = $state(false);
+
+// 翻页桥接：淡出 → 换页 → 等命令式渲染跑完 → 淡入。
+// 这里是 replaceChildren 命令式渲染，换页后要让 $effect → renderItems 先跑完一帧，
+// 否则淡入时列表还是空的，会看到一次"淡入空容器再弹内容"。
+async function goToPage(page: number) {
+	if (page === currentPage || gridFading) return;
+	gridFading = true;
+	await new Promise((r) => setTimeout(r, 150));
 	currentPage = page;
 	updateUrl(true);
+	await new Promise((r) => setTimeout(r, 0));
+	await new Promise((r) => requestAnimationFrame(() => r(null)));
+	gridFading = false;
 	document
 		.querySelector(".page-shell")
 		?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -341,7 +352,11 @@ onMount(() => {
 	</div>
 {/if}
 
-<div class="page-feed" bind:this={list}></div>
+<div
+	class="page-feed"
+	bind:this={list}
+	style="opacity: {gridFading ? 0 : 1}; transition: opacity var(--duration-normal) var(--ease-decelerate)"
+></div>
 
 {#if !loading && !failed}
 	<ClientPagination

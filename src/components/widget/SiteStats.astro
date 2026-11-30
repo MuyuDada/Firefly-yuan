@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import WidgetLayout from "@/components/common/WidgetLayout.astro";
+import SiteStatsCountUp from "@/components/widget/SiteStatsCountUp.astro";
 import { siteConfig } from "@/config";
 import I18nKey from "@/i18n/i18nKey";
 import { i18n } from "@/i18n/translation";
@@ -127,6 +128,7 @@ const stats = [
           <span
             class="text-base font-bold text-neutral-900 dark:text-neutral-100"
             data-stat-id={stat.id}
+            data-stat-value
           >
             {stat.formatted ? formatNumber(stat.value) : stat.value}
           </span>
@@ -140,6 +142,8 @@ const stats = [
     ))}
   </div>
 </WidgetLayout>
+
+<SiteStatsCountUp />
 
 <script is:inline define:vars={{ siteStartDate, lastPostDate, todayText }}>
   function updateDynamicStats() {
@@ -184,8 +188,10 @@ const stats = [
   // 防止 Swup 切页重跑脚本时重复注册监听器
   if (!window.__siteStatsInit) {
     window.__siteStatsInit = true;
-    // 页面切换时重新更新
-    document.addEventListener("swup:contentReplaced", () => {
+    // 页面切换时重新更新。
+    // 注意：必须用 astro:page-load，不要用 swup:contentReplaced——
+    // 本项目依赖 swup 4.x，旧事件名（v2/v3 时代）已不再派发，注册了也是死代码。
+    document.addEventListener("astro:page-load", () => {
       setTimeout(updateDynamicStats, 100);
     });
   }

@@ -125,8 +125,17 @@ function setSort(sort: typeof sortBy) {
 	resetPage();
 }
 
-function goToPage(page: number) {
+let gridFading = $state(false);
+
+// 翻页桥接：淡出 → 换页 → 下一帧淡入。只动 opacity，不碰布局，
+// 快速连点时靠 gridFading 守卫重定向，不会叠动画。
+async function goToPage(page: number) {
+	if (page === currentPage || gridFading) return;
+	gridFading = true;
+	await new Promise((r) => setTimeout(r, 150));
 	currentPage = page;
+	await new Promise((r) => requestAnimationFrame(() => r(null)));
+	gridFading = false;
 }
 
 function openDetail(anime: StandardizedAnime) {
@@ -177,7 +186,10 @@ function closeDetail() {
 
 	<!-- 卡片网格 -->
 	{#if pagedItems().length > 0}
-		<div class="media-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+		<div
+			class="media-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4"
+			style="opacity: {gridFading ? 0 : 1}; transition: opacity var(--duration-normal) var(--ease-decelerate)"
+		>
 			{#each pagedItems() as anime (anime.id)}
 				<BilibiliCard {anime} onclick={openDetail} />
 			{/each}

@@ -1,0 +1,108 @@
+---
+// 侧栏站点统计的数字滚动。
+//
+// 为什么单独拆成一个组件：SiteStats.astro 里已经有一个 is:inline define:vars 脚本块，
+// 同一文件里混用 inline 脚本块与普通脚本块，会让 Astro 的脚本索引错位：产出的 HTML
+// 会去引用一个不存在的 index=1（dev 下报 "No script at index 1" 500）。
+//
+// 注意：本注释不要出现带尖括号的 script 字样，Astro 会把它当成真的脚本块起点，
+// 把 frontmatter 从中间切断，进而拖挂整个依赖预构建。
+---
+
+<script>
+	// 会话内只播一次。用 rAF 而不是 anime.js：这里只有一条 outExpo 单段补间，
+	// 自写约 1KB，引入库要给每个访客多付 ~15KB gzip，不值当。
+	const STORAGE_KEY = "ff-site-stats-counted";
+	const DURATION = 1000;
+	const easeOutExpo = (t: number) => (t === 1 ? 1 : 1 - 2 ** (-10 * t));
+
+	const hasCounted = (): boolean => {
+		try {
+			return sessionStorage.getItem(STORAGE_KEY) !== null;
+		} catch {
+			return false;
+		}
+	};
+
+	const markCounted = (): void => {
+		try {
+			sessionStorage.setItem(STORAGE_KEY, "1");
+		} catch {
+			/* 隐私模式下 sessionStorage 可能不可写，忽略即可 */
+		}
+	};
+
+	// SSR 已渲染终值，读 textContent 拿目标数字；"今天"这类非数字返回 null 跳过
+	const readTarget = (el: HTMLElement): number | null => {
+		const raw = (el.textContent || "").replace(/,/g, "").trim();
+		if (!/^\d+$/.test(raw)) return null;
+		const value = Number(raw);
+		return value > 0 ? value : null;
+	};
+
+	const runCountUp = (root: HTMLElement): void => {
+		const cells = Array.from(
+			root.querySelectorAll<HTMLElement>("[data-stat-value]"),
+		);
+		cells.forEach((el, index) => {
+			const target = readTarget(el);
+			if (target === null) return;
+			const begin = performance.now() + index * 80;
+			el.textContent = "0";
+			const step = (now: number): void => {
+				const progress = Math.min(Math.max((now - begin) / DURATION, 0), 1);
+				el.textContent = Math.round(
+					target * easeOutExpo(progress),
+				).toLocaleString();
+				if (progress < 1) requestAnimationFrame(step);
+				else el.textContent = target.toLocaleString();
+			};
+			requestAnimationFrame(step);
+		});
+	};
+
+	const initCountUp = (): void => {
+		if (hasCounted()) return;
+		if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			markCounted();
+			return;
+		}
+
+		// 桌面侧栏 + 移动侧栏各渲染一份 #site-stats，其中一份是 0×0 隐藏副本。
+		// 必须按宽度过滤：IntersectionObserver 会把零面积元素判为 isIntersecting，
+		// 隐藏副本会抢先置位守卫，可见副本看到守卫已设就直接自我了断。
+		const roots = Array.from(
+			document.querySelectorAll<HTMLElement>("#site-stats"),
+		).filter(
+			(root) =>
+				root.dataset.countUpReady !== "1" &&
+				root.getBoundingClientRect().width > 0,
+		);
+		if (roots.length === 0) return;
+
+		const observers: IntersectionObserver[] = [];
+		const cleanup = () => observers.forEach((observer) => observer.disconnect());
+
+		for (const root of roots) {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					const hit = entries.find(
+						(entry) =>
+							entry.isIntersecting && entry.boundingClientRect.width > 0,
+					);
+					if (!hit) return;
+					cleanup();
+					root.dataset.countUpReady = "1";
+					runCountUp(root);
+					markCounted();
+				},
+				{ threshold: 0.3 },
+			);
+			observer.observe(root);
+			observers.push(observer);
+		}
+	};
+
+	document.addEventListener("astro:page-load", initCountUp);
+	initCountUp();
+</script>
