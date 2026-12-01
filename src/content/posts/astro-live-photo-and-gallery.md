@@ -1,6 +1,7 @@
 ---
 title: "在 Astro 博客里实现 iOS 实况照片，顺手把动态图片墙改成九宫格"
 published: 2026-11-19
+updated: 2026-12-01
 draft: false
 pinned: false
 description: "实况照片本质是一张静图加一段约 3 秒的 MOV，浏览器却播不了 HEVC。这篇写我把它搬进 Astro 博客的完整链路：ffmpeg 转码参数、::livephoto 自定义指令、rehype 组件与按需注入的交互脚本、桌面悬停与手机长按的交互取舍，以及后台一键上传静图+视频。附动态图片墙从 6 张拼贴改成 3×3 九宫格的改动。"
@@ -11,8 +12,6 @@ tags:
   - ffmpeg
   - CSS
 category: "页面改造"
-aiSummary: "iOS 的实况照片由一张静图和一段约 3 秒的 MOV（HEVC 编码）组成，浏览器无法直接播放后者，所以要先用 ffmpeg 转成 H.264 的 MP4，再与静图配对使用。文章给出了转码参数（限制 3 秒、去掉音轨、长边 1280、crf 26、faststart）和从视频首帧抽静图的做法，保证图文衔接自然。渲染侧设计了 ::livephoto{photo video alt} 指令，通过 rehype 组件输出 figure 结构，交互脚本按文章实际使用情况按需注入，不增加其它页面体积；交互支持桌面悬停播放、触屏长按播放、键盘 Enter/空格，并遵循 prefers-reduced-motion。后台侧加了「实况照片」按钮，一次选静图+视频即自动上传并插入指令，选中 MOV 会提示先转码。文末附动态图片墙改为 3 列九宫格的做法。"
-series: "Astro 前端笔记"
 ---
 
 iPhone 的实况照片（Live Photo）大概是手机摄影里最容易被浪费的功能：拍的时候是"活的"，发到任何网页上就变回一张静止的图。
