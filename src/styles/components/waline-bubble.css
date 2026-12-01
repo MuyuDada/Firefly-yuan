@@ -394,16 +394,12 @@ body.wallpaper-transparent #waline .wl-card-item .wl-quote .wl-card-item > .wl-c
 	margin-right: 0.25rem;
 }
 
-/* 我的评论下的回复楼层也跟着靠右，并向左递进缩进 */
-#waline .wl-card-item:has(.wl-rss) .wl-quote > .wl-card-item {
-	flex-direction: row-reverse;
-	padding: 0.15rem 0.95rem 0 0;
-}
-
-#waline .wl-card-item:has(.wl-rss) .wl-quote > .wl-card-item > .wl-user {
-	margin-right: 0;
-	margin-left: 0.6rem;
-}
+/*
+ * 注意：这里刻意不给「我的评论」下面的子楼层加镜像。
+ * 方向只由楼层自己的作者决定 —— 我的评论在右，别人回复我的仍留在左，
+ * 这样左右才是「谁说的」而不是「挂在谁下面」。
+ * 子评论靠不靠右，同样看它自己有没有 .wl-rss。
+ */
 
 /* 透明壁纸模式下"我的气泡"同样走半透明底 */
 body.wallpaper-transparent #waline .wl-card-item:has(.wl-rss) > .wl-card {
@@ -429,7 +425,4 @@ body.wallpaper-transparent #waline .wl-card-item:has(.wl-rss) > .wl-card {
 		border-width: 6px 0 6px 6px;
 	}
 
-	#waline .wl-card-item:has(.wl-rss) .wl-quote > .wl-card-item {
-		padding: 0.1rem 0 0 0;
-	}
 }
