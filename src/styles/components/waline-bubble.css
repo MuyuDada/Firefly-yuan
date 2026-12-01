@@ -1,0 +1,435 @@
+/*
+ * Waline 评论气泡化（对话框风格）
+ *
+ * 目标：把「头像 + 平铺文字」的列表，改成「头像 + 带尾巴的对话气泡」。
+ * 独立文件，不影响 src/styles/components/waline.css 的主题适配；
+ * 想还原成原样式，把 Waline.astro 里这一行 import 删掉即可。
+ *
+ * 真实 DOM（@waline/client v3 的 CommentCard.vue）：
+ *   #waline
+ *     div[data-waline]
+ *       .wl-comment           ← 编辑面板（本文件不碰）
+ *       .wl-cards             ← 评论列表
+ *         .wl-card-item
+ *           .wl-user > img.wl-user-avatar
+ *           .wl-card          ← 这一层被做成气泡
+ *             .wl-head（.wl-nick / .wl-time / .wl-comment-actions）
+ *             .wl-meta（.wl-addr / .wl-browser / .wl-os）
+ *             .wl-content（正文）
+ *             .wl-quote > .wl-card-item（递归的子评论）
+ *
+ * 尾巴用「两层三角」实现：::before 画 1px 边框色的大三角，
+ * ::after 用气泡底色画小三角盖住内圈，于是尖角自带和气泡一致的描边，
+ * 且左侧顶点压在边框线上，不会出现「气泡缺了个角」的断口。
+ */
+
+/* ── 1. 骨架：头像顶部对齐 + 气泡排布 ─────────────────────────── */
+
+#waline .wl-card-item {
+	align-items: flex-start;
+	padding: 0.375rem 0.5rem;
+}
+
+#waline .wl-cards > .wl-card-item + .wl-card-item {
+	margin-top: 0.75rem;
+}
+
+/* 头像：圆形，与气泡顶部对齐 */
+#waline .wl-card-item > .wl-user {
+	width: 2.5rem;
+	margin-right: 0.75rem;
+	flex-shrink: 0;
+}
+
+#waline .wl-card-item .wl-user-avatar,
+#waline .wl-avatar img {
+	width: 2.5rem;
+	height: 2.5rem;
+	border: 1px solid color-mix(in oklch, var(--line-divider) 85%, transparent);
+	border-radius: 50%;
+	background: var(--waline-bg-color);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.07);
+	object-fit: cover;
+}
+
+/* ── 2. 气泡本体 ─────────────────────────────────────────────── */
+
+#waline .wl-card-item > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--waline-bg-color) 87%, var(--primary) 13%);
+	--bubble-border: color-mix(in oklch, var(--line-divider) 80%, transparent);
+
+	position: relative;
+	min-width: 0;
+	padding: 0.6rem 0.95rem 0.55rem;
+	border: 1px solid var(--bubble-border);
+	border-radius: 0.5rem 1rem 1rem 1rem;
+	background: var(--bubble-bg);
+	/* 上游只给编辑面板 .wl-panel 设了 color，评论卡片是继承来的；
+	   暗色下会继承成纯黑、压在深色气泡上看不清，这里显式接回主题色 */
+	color: var(--waline-color);
+	transition:
+		background-color 0.2s var(--ease-standard, ease),
+		border-color 0.2s var(--ease-standard, ease);
+}
+
+/* 尾巴：1px 描边的大三角 + 底色小三角，指向头像中心 */
+#waline .wl-card-item > .wl-card::before,
+#waline .wl-card-item > .wl-card::after {
+	content: "";
+	position: absolute;
+	width: 0;
+	height: 0;
+	border-style: solid;
+	border-color: transparent;
+}
+
+#waline .wl-card-item > .wl-card::before {
+	/* 顶边正好接在左上角圆角结束处（0.5rem），避免出现"折角" */
+	top: 0.5rem;
+	left: -8px;
+	border-width: 8px 8px 8px 0;
+	border-right-color: var(--bubble-border);
+}
+
+#waline .wl-card-item > .wl-card::after {
+	top: 0.55rem;
+	left: -7px;
+	border-width: 7px 7px 7px 0;
+	border-right-color: var(--bubble-bg);
+	transition: border-color 0.2s var(--ease-standard, ease);
+}
+
+/* ── 3. 气泡内的头部：昵称 / 时间 / 操作区 ─────────────────────── */
+
+#waline .wl-card-item .wl-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem 0.5rem;
+}
+
+#waline .wl-card-item .wl-nick {
+	color: var(--waline-color);
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+#waline .wl-card-item .wl-nick:hover {
+	color: var(--primary);
+}
+
+#waline .wl-card-item .wl-time {
+	font-size: 0.75rem;
+	color: var(--waline-info-color);
+	font-variant-numeric: tabular-nums;
+}
+
+/* 操作按钮：平时半透明，悬停气泡才完全显形，减少视觉噪音 */
+#waline .wl-card-item .wl-comment-actions {
+	margin-left: auto;
+	gap: 0.25rem;
+	opacity: 0.45;
+	transition: opacity 0.2s var(--ease-standard, ease);
+}
+
+#waline .wl-card-item .wl-comment-actions > * {
+	font-size: 0.875rem;
+	line-height: 1;
+}
+
+#waline .wl-card-item:hover > .wl-card .wl-comment-actions,
+#waline .wl-card-item .wl-comment-actions:focus-within {
+	opacity: 1;
+}
+
+/* 触屏没有 hover，操作区保持可见 */
+@media (hover: none) {
+	#waline .wl-card-item .wl-comment-actions {
+		opacity: 1;
+	}
+}
+
+/* 地址 / 浏览器 / 系统：贴住昵称行，弱化成注解 */
+#waline .wl-card-item .wl-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.5rem;
+	margin: 0.125rem 0 0;
+	font-size: 0.6875rem;
+	line-height: 1.45;
+	color: color-mix(in oklch, var(--waline-info-color) 80%, transparent);
+}
+
+/* 正文：气泡自带 padding，去掉上游给 content 的外边距 */
+#waline .wl-card-item .wl-content {
+	padding: 0.3rem 0 0;
+	margin: 0;
+	line-height: 1.65;
+}
+
+#waline .wl-card-item .wl-content > div > :first-child {
+	margin-top: 0;
+}
+
+#waline .wl-card-item .wl-content > div > :last-child {
+	margin-bottom: 0;
+}
+
+/* 长评论的「展开」渐隐：上游用 --waline-bg-color 铺底，压在气泡上会露出一条色差带，
+   这里换成气泡自身底色；淡出按钮同样跟着换 */
+#waline .wl-card-item .wl-card .wl-content.expand::before {
+	background: linear-gradient(180deg, transparent, var(--bubble-bg));
+}
+
+#waline .wl-card-item .wl-card .wl-content.expand::after {
+	background: var(--bubble-bg);
+}
+
+/* 回复对象 @昵称：做成浅色胶囊，一眼区分"回复谁" */
+#waline .wl-card-item .wl-reply-to {
+	display: inline-block;
+	margin: 0 0 0.3rem;
+	padding: 0 0.5rem;
+	border-radius: 999px;
+	background: color-mix(in oklch, var(--primary) 13%, transparent);
+	font-size: 0.8125rem;
+	line-height: 1.6;
+}
+
+#waline .wl-card-item .wl-reply-to a {
+	color: var(--primary);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+#waline .wl-card-item .wl-reply-to span {
+	color: var(--waline-info-color);
+}
+
+/* ── 4. 子评论：缩进 + 换一档底色，形成"对话串" ───────────────── */
+
+#waline .wl-card-item .wl-quote {
+	margin-top: 0.55rem;
+	padding: 0;
+	background: none;
+}
+
+#waline .wl-card-item .wl-quote > .wl-card-item {
+	/* 与父评论正文左边缘对齐（= 气泡内边距 0.95rem） */
+	padding: 0.15rem 0 0 0.95rem;
+}
+
+#waline .wl-card-item .wl-quote > .wl-card-item + .wl-card-item {
+	margin-top: 0.4rem;
+}
+
+/* 子评论气泡：底色明显深一档，视觉上"缩进一层" */
+#waline .wl-card-item .wl-quote .wl-card-item > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--waline-bg-color) 76%, var(--primary) 24%);
+}
+
+/* 第三层及以后不再继续缩进，否则窄屏会挤成一条 */
+#waline .wl-card-item .wl-quote .wl-quote .wl-quote > .wl-card-item {
+	padding-left: 0;
+}
+
+/* 子评论头像小一档，避免越缩越挤 */
+#waline .wl-card-item .wl-quote .wl-user {
+	width: 2rem;
+	margin-right: 0.6rem;
+}
+
+#waline .wl-card-item .wl-quote .wl-user-avatar {
+	width: 2rem;
+	height: 2rem;
+}
+
+/* ── 5. 回复 / 编辑表单：放进气泡里时换紧凑圆角 ───────────────── */
+
+#waline .wl-card-item .wl-reply-wrapper,
+#waline .wl-card-item .wl-edit-wrapper {
+	margin-top: 0.5rem;
+}
+
+#waline .wl-card-item .wl-reply-wrapper .wl-panel,
+#waline .wl-card-item .wl-edit-wrapper .wl-panel {
+	border-radius: 0.75rem;
+}
+
+/* ── 6. 透明壁纸模式：气泡跟随卡片透明度并加毛玻璃 ───────────── */
+
+body.wallpaper-transparent #waline .wl-card-item > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--card-bg-transparent) 87%, var(--primary) 13%);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+body.wallpaper-transparent #waline .wl-card-item .wl-quote .wl-card-item > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--card-bg-transparent) 76%, var(--primary) 24%);
+}
+
+/* ── 7. 移动端：收紧尺寸，保证一屏能看下两三条 ───────────────── */
+
+@media (max-width: 640px) {
+	#waline .wl-card-item > .wl-user {
+		width: 2.125rem;
+		margin-right: 0.5rem;
+	}
+
+	#waline .wl-card-item .wl-user-avatar,
+	#waline .wl-avatar img {
+		width: 2.125rem;
+		height: 2.125rem;
+	}
+
+	#waline .wl-card-item > .wl-card {
+		padding: 0.5rem 0.7rem 0.5rem;
+		border-radius: 0.4rem 0.85rem 0.85rem 0.85rem;
+	}
+
+	#waline .wl-card-item > .wl-card::before {
+		top: 0.4rem;
+		left: -7px;
+		border-width: 7px 7px 7px 0;
+	}
+
+	#waline .wl-card-item > .wl-card::after {
+		top: 0.45rem;
+		left: -6px;
+		border-width: 6px 6px 6px 0;
+	}
+
+	/* 手机上地址/浏览器/系统价值低，收起来给正文腾地方 */
+	#waline .wl-card-item .wl-meta {
+		display: none;
+	}
+
+	/* 昵称行整体收窄，让昵称 / 时间 / 操作按钮尽量挤进一行 */
+	#waline .wl-card-item .wl-head {
+		gap: 0.25rem 0.4rem;
+	}
+
+	#waline .wl-card-item .wl-nick {
+		font-size: 0.9375rem;
+	}
+
+	#waline .wl-card-item .wl-time {
+		font-size: 0.6875rem;
+	}
+
+	#waline .wl-card-item .wl-badge {
+		padding: 0 0.375rem;
+		font-size: 0.625rem;
+	}
+
+	#waline .wl-card-item .wl-comment-actions {
+		gap: 0.125rem;
+	}
+
+	#waline .wl-card-item .wl-comment-actions > * {
+		font-size: 0.75rem;
+	}
+
+	/* 子评论不再右移，靠底色和更小的头像区分层级 */
+	#waline .wl-card-item .wl-quote > .wl-card-item {
+		padding-left: 0;
+	}
+
+	#waline .wl-card-item .wl-quote .wl-user {
+		width: 1.6rem;
+		margin-right: 0.4rem;
+	}
+
+	#waline .wl-card-item .wl-quote .wl-user-avatar {
+		width: 1.6rem;
+		height: 1.6rem;
+	}
+
+	#waline .wl-card-item .wl-quote .wl-card-item > .wl-card {
+		padding: 0.45rem 0.6rem 0.45rem;
+	}
+}
+
+/* ── 8. 我发的评论：镜像到右侧 ─────────────────────────────────
+   Waline 只在「当前登录用户 == 评论作者」时才渲染 .wl-rss 订阅图标，
+   正好可以当作「这条是我发的」的标记，所以这里不需要任何 JS。
+   未登录 / 看别人的评论时全部留在左侧，语义不受影响。 */
+
+#waline .wl-card-item:has(.wl-rss) {
+	flex-direction: row-reverse;
+}
+
+#waline .wl-card-item:has(.wl-rss) > .wl-user {
+	margin-right: 0;
+	margin-left: 0.75rem;
+}
+
+/* 气泡：右上角收窄 + 尾巴朝右 + 主题色加重，一眼看出是"我说的" */
+#waline .wl-card-item:has(.wl-rss) > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--waline-bg-color) 82%, var(--primary) 18%);
+	border-radius: 1rem 0.5rem 1rem 1rem;
+}
+
+#waline .wl-card-item:has(.wl-rss) > .wl-card::before {
+	left: auto;
+	right: -8px;
+	border-width: 8px 0 8px 8px;
+	border-right-color: transparent;
+	border-left-color: var(--bubble-border);
+}
+
+#waline .wl-card-item:has(.wl-rss) > .wl-card::after {
+	left: auto;
+	right: -7px;
+	border-width: 7px 0 7px 7px;
+	border-right-color: transparent;
+	border-left-color: var(--bubble-bg);
+}
+
+/* 头部镜像：昵称贴着右侧头像起笔，互动按钮排到最左端 */
+#waline .wl-card-item:has(.wl-rss) .wl-comment-actions {
+	order: -1;
+	margin-left: 0;
+	margin-right: 0.25rem;
+}
+
+/* 我的评论下的回复楼层也跟着靠右，并向左递进缩进 */
+#waline .wl-card-item:has(.wl-rss) .wl-quote > .wl-card-item {
+	flex-direction: row-reverse;
+	padding: 0.15rem 0.95rem 0 0;
+}
+
+#waline .wl-card-item:has(.wl-rss) .wl-quote > .wl-card-item > .wl-user {
+	margin-right: 0;
+	margin-left: 0.6rem;
+}
+
+/* 透明壁纸模式下"我的气泡"同样走半透明底 */
+body.wallpaper-transparent #waline .wl-card-item:has(.wl-rss) > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--card-bg-transparent) 82%, var(--primary) 18%);
+}
+
+@media (max-width: 640px) {
+	#waline .wl-card-item:has(.wl-rss) > .wl-user {
+		margin-left: 0.5rem;
+	}
+
+	#waline .wl-card-item:has(.wl-rss) > .wl-card {
+		border-radius: 0.85rem 0.4rem 0.85rem 0.85rem;
+	}
+
+	#waline .wl-card-item:has(.wl-rss) > .wl-card::before {
+		right: -7px;
+		border-width: 7px 0 7px 7px;
+	}
+
+	#waline .wl-card-item:has(.wl-rss) > .wl-card::after {
+		right: -6px;
+		border-width: 6px 0 6px 6px;
+	}
+
+	#waline .wl-card-item:has(.wl-rss) .wl-quote > .wl-card-item {
+		padding: 0.1rem 0 0 0;
+	}
+}
