@@ -417,3 +417,10 @@ const imageOptions = {
     });
   </script>
 </div>
+
+<!-- 把楼中楼拍平成独立气泡：回复不再被父评论的气泡背景包住 -->
+<script>
+  import { initWalineFlatten } from "@/utils/waline-flatten";
+
+  initWalineFlatten();
+</script>

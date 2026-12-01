@@ -245,6 +245,50 @@
 	height: 2rem;
 }
 
+/* ── 4.1 拍平后的楼层（JS 生效时走这一套）─────────────────────
+   父评论的气泡不再包住回复：每条楼层都是独立气泡，
+   层级靠缩进表达。data-wl-depth 由 utils/waline-flatten.ts 写入。
+
+   右侧（我发的）气泡的缩进要向内收，所以用 --wl-indent 统一定义、
+   再按方向决定加在左还是右。 */
+
+#waline .wl-card-item[data-wl-depth="1"] {
+	--wl-indent: 1.4rem;
+}
+
+#waline .wl-card-item[data-wl-depth="2"] {
+	--wl-indent: 2.8rem;
+}
+
+#waline .wl-card-item[data-wl-depth="3"] {
+	--wl-indent: 4.2rem;
+}
+
+#waline .wl-card-item[data-wl-depth] {
+	padding-left: var(--wl-indent);
+	margin-top: 0.5rem;
+}
+
+/* 我发的楼层靠右，缩进换成右内边距，才是"往里收" */
+#waline .wl-card-item[data-wl-depth]:has(.wl-rss) {
+	padding-left: 0.5rem;
+	padding-right: var(--wl-indent);
+}
+
+/* 被回复的楼层底色深一档（与 JS 未执行时的嵌套规则保持一致） */
+#waline .wl-card-item[data-wl-depth] > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--waline-bg-color) 76%, var(--primary) 24%);
+}
+
+body.wallpaper-transparent #waline .wl-card-item[data-wl-depth] > .wl-card {
+	--bubble-bg: color-mix(in oklch, var(--card-bg-transparent) 76%, var(--primary) 24%);
+}
+
+/* 兜底：JS 没跑起来时 .wl-quote 仍然存在，空壳不占位 */
+#waline .wl-quote[hidden] {
+	display: none;
+}
+
 /* ── 5. 回复 / 编辑表单：放进气泡里时换紧凑圆角 ───────────────── */
 
 #waline .wl-card-item .wl-reply-wrapper,
@@ -334,6 +378,19 @@ body.wallpaper-transparent #waline .wl-card-item .wl-quote .wl-card-item > .wl-c
 	/* 子评论不再右移，靠底色和更小的头像区分层级 */
 	#waline .wl-card-item .wl-quote > .wl-card-item {
 		padding-left: 0;
+	}
+
+	/* 拍平后的楼层：窄屏缩进减半 */
+	#waline .wl-card-item[data-wl-depth="1"] {
+		--wl-indent: 0.7rem;
+	}
+
+	#waline .wl-card-item[data-wl-depth="2"] {
+		--wl-indent: 1.4rem;
+	}
+
+	#waline .wl-card-item[data-wl-depth="3"] {
+		--wl-indent: 2.1rem;
 	}
 
 	#waline .wl-card-item .wl-quote .wl-user {
