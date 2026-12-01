@@ -3,6 +3,7 @@ import GoogleAnalytics from "@components/analytics/GoogleAnalytics.astro";
 import La51Analytics from "@components/analytics/La51Analytics.astro";
 import MicrosoftClarity from "@components/analytics/MicrosoftClarity.astro";
 import UmamiAnalytics from "@components/analytics/UmamiAnalytics.astro";
+import ReadingProgress from "@components/controls/ReadingProgress.astro";
 import ClickParticleEffect from "@components/features/ClickParticleEffect.astro";
 import CodeGroupManager from "@components/features/CodeGroupManager.astro";
 import CursorEffect from "@components/features/CursorEffect.astro";
@@ -592,6 +593,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     </script>
 
     <div id="progress-bar"></div>
+    <!-- 文章阅读进度：顶部 3px 细条（逻辑见 utils/reading-progress.ts） -->
+    <ReadingProgress part="bar" />
 
     {/* 卡片样式：根据 localStorage 覆盖默认配置 */}
     <script is:inline define:vars={{

@@ -18,6 +18,7 @@ import {
 } from "@/utils/grid-layout-utils";
 import { initIconLoader } from "@/utils/icon-loader";
 import { initImageLoadFadeIn } from "@/utils/lqip-utils";
+import { initReadingProgress } from "@/utils/reading-progress";
 import { initScroll } from "@/utils/scroll-utils";
 import { initThemeListener, initWallpaperMode } from "@/utils/setting-utils";
 import { setupSwupTransitions } from "@/utils/swup-transitions";
@@ -60,6 +61,9 @@ export function initLayout(): void {
 	// 滚动路径不再读取布局；先在初始化时填充侧边栏 top 容器可见性缓存
 	refreshSidebarStickyState();
 	initScroll();
+	// 顺序不能反：initScroll 注册后会立刻跑一次 scrollFunction，
+	// 此时阅读进度尚未初始化（enabled=false）会静默跳过，随后这里补一次首帧计算
+	initReadingProgress();
 	initTouchCodeCopyReveal();
 
 	// 页面加载完成后初始化banner和内容溢出容器

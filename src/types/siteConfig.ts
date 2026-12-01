@@ -186,6 +186,8 @@ export type SiteConfig = {
 		randomPosts: boolean;
 		// OpenGraph图片功能
 		generateOgImages: boolean;
+		// 阅读进度：文章页顶部细条 + 右下角圆环百分比（不填默认开启）
+		readingProgress?: boolean;
 		// 沉浸阅读配置
 		immersiveReading?: ImmersiveReadingConfig;
 	};

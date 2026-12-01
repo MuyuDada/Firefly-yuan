@@ -6,6 +6,7 @@ import {
 } from "@/constants/constants";
 import { isBannerMode, isFullscreenMode } from "@/utils/banner-utils";
 import { updateSidebarStickySpacing } from "@/utils/grid-layout-utils";
+import { updateReadingProgress } from "@/utils/reading-progress";
 
 const backToTopBtn = document.getElementById("back-to-top-btn");
 const navbar = document.getElementById("navbar-wrapper");
@@ -26,6 +27,10 @@ export function scrollFunction(): void {
 	const scrollTop = document.documentElement.scrollTop;
 	const bannerHeight = window.innerHeight * (BANNER_HEIGHT / 100);
 	const navbarElement = document.getElementById("navbar");
+
+	// 阅读进度：紧跟 scrollTop 读取（此时布局已新鲜），
+	// 必须在下面所有 DOM 写入之前完成 rect 测量，否则每帧多付一次强制回流
+	updateReadingProgress();
 
 	// 根据滚动位置动态更新侧边栏 sticky 间距
 	updateSidebarStickySpacing();
