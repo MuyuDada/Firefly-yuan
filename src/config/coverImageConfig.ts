@@ -29,7 +29,9 @@ export const coverImageConfig: CoverImageConfig = {
 
 	randomCoverImage: {
 		// 随机封面图功能开关
-		enable: true,
+		// 关闭：开启时每张卡片的封面都走随机图 API，swup 切页重建卡片就会拿到新图，
+		// 一屏封面全变，观感上等同整页重载。关闭后统一用文章自身的 cover 或默认图。
+		enable: false,
 		// 封面图API列表
 		apis: [
 			"https://t.alcy.cc/pc",

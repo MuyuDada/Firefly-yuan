@@ -128,12 +128,10 @@ export default defineConfig({
 				"#banner-overlay-container",
 				"#banner-dim-container",
 				"#swup-container",
-				// 侧栏不参与替换：其中的随机图 / 评论 / 统计等 widget 每次替换都会重新
-				// 初始化并重新请求，切页观感像整块重载（实测 37 个请求里 20+ 来自侧栏）。
-				// 组件可见性由 updateSidebarComponentsVisibility() 在 page:view 时切换，
-				// 不依赖容器替换，所以移除两个侧栏容器是安全的。
-				// "#left-sidebar-dynamic",
-				// "#right-sidebar-dynamic",
+				// 这两个是 SidebarColumn 里的空占位节点（hidden、不参与布局），本身不含 widget。
+				// 必须保留：swup 的容器在目标文档里缺失会导致 visit 中断、退化成整页跳转。
+				"#left-sidebar-dynamic",
+				"#right-sidebar-dynamic",
 				"#floating-toc-wrapper",
 			],
 			smoothScrolling: false,

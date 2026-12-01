@@ -162,22 +162,42 @@ const cta = githubLink
 
 <script is:inline>
   (() => {
-    // 与「时间问候」同一个随机图接口，但各自独立取图（不共用同一张）
+    // 与「时间问候」同一个随机图接口，但各自独立取图（不共用同一张）。
+    // URL 存进 sessionStorage：swup 切页会重建侧栏 DOM，如果每次都重新生成 URL，
+    // 就等于每次都拉一张新图（实测 3 次请求 + 明显闪动）。固定成同一 URL 后，
+    // 重建时直接用浏览器缓存，视觉上背景不再变。
+    const STORAGE_KEY = "ff-profile-banner-url";
+    const resolveBannerUrl = () => {
+      let url = "";
+      try {
+        url = sessionStorage.getItem(STORAGE_KEY) || "";
+      } catch {
+        /* 隐私模式下不可读，退回每次生成 */
+      }
+      if (url) return url;
+      url = `url("https://random-api.czl.net/pic/ecy?t=${Date.now()}-${Math.random()
+        .toString(36)
+        .slice(2, 8)}")`;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, url);
+      } catch {
+        /* ignore */
+      }
+      return url;
+    };
+
     const applyBanner = () => {
+      const url = resolveBannerUrl();
       document.querySelectorAll(".pf-banner").forEach((el) => {
         if (el.dataset.imageSet === "true") return;
-        el.style.setProperty(
-          "--pf-banner",
-          `url("https://random-api.czl.net/pic/ecy?t=${Date.now()}-${Math.random()
-            .toString(36)
-            .slice(2, 8)}")`,
-        );
+        el.style.setProperty("--pf-banner", url);
         el.dataset.imageSet = "true";
         el.classList.add("is-ready");
       });
     };
     applyBanner();
-    document.addEventListener("swup:contentReplaced", applyBanner);
+    // 注意：swup 4 不派发 swup:contentReplaced，这里用 astro:page-load 才能跨切页生效
+    document.addEventListener("astro:page-load", applyBanner);
   })();
 </script>
 
