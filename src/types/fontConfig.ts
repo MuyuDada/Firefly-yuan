@@ -69,6 +69,16 @@ export type FontSelectionConfig = {
 	navbarTitleFont?: string;
 	/** 代码块字体 CSS 变量名（用于代码高亮和等宽字体场景） */
 	codeFont?: string;
+	/** 文章标题字体 CSS 变量名（文章卡片标题 + 详情页标题） */
+	postTitleFont?: string;
+	/** 引用块字体 CSS 变量名（Markdown blockquote） */
+	quoteFont?: string;
+	/** 侧边栏小组件标题字体 CSS 变量名 */
+	widgetTitleFont?: string;
+	/** 元信息字体 CSS 变量名（发布日期、更新时间等数字/拉丁内容） */
+	metaFont?: string;
+	/** 数字展示字体 CSS 变量名（站点统计数字等） */
+	numberFont?: string;
 	/**
 	 * 本地字体子集化配置（构建时由 scripts/subset-fonts.ts 处理）
 	 * key 为 fonts 数组中对应的 cssVariable，value 为子集化选项。

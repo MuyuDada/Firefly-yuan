@@ -53,6 +53,14 @@ const navbarTitleFontVar = fontConfig.enable
 	? fontConfig.navbarTitleFont || ""
 	: "";
 const codeFontVar = fontConfig.enable ? fontConfig.codeFont || "" : "";
+// 其余语义化区域字体变量：文章标题、引用块、侧栏卡片标题、元信息、数字
+const postTitleFontVar = fontConfig.enable ? fontConfig.postTitleFont || "" : "";
+const quoteFontVar = fontConfig.enable ? fontConfig.quoteFont || "" : "";
+const widgetTitleFontVar = fontConfig.enable
+	? fontConfig.widgetTitleFont || ""
+	: "";
+const metaFontVar = fontConfig.enable ? fontConfig.metaFont || "" : "";
+const numberFontVar = fontConfig.enable ? fontConfig.numberFont || "" : "";
 // --font-code 由 fontConfig.codeFont 决定，行内代码和代码块统一引用它
 // 末尾始终带 MONO_FONT_STACK 保底，避免 codeFont 为空时 var() 解析失败导致字体回退到正文字体
 const codeFontFamily = codeFontVar
@@ -77,6 +85,11 @@ const codeFontFamily = codeFontVar
     ${bannerTitleFontVar ? `--font-banner-title: var(${bannerTitleFontVar}, inherit);` : ""}
     ${bannerSubtitleFontVar ? `--font-banner-subtitle: var(${bannerSubtitleFontVar}, inherit);` : ""}
     ${navbarTitleFontVar ? `--font-navbar-title: var(${navbarTitleFontVar}, inherit);` : ""}
+    ${postTitleFontVar ? `--font-post-title: var(${postTitleFontVar}, inherit);` : ""}
+    ${quoteFontVar ? `--font-quote: var(${quoteFontVar}, inherit);` : ""}
+    ${widgetTitleFontVar ? `--font-widget-title: var(${widgetTitleFontVar}, inherit);` : ""}
+    ${metaFontVar ? `--font-meta: var(${metaFontVar}, inherit);` : ""}
+    ${numberFontVar ? `--font-number: var(${numberFontVar}, inherit);` : ""}
   }
 
   ${
@@ -90,6 +103,12 @@ const codeFontFamily = codeFontVar
     }`
 			: ""
 	}
+
+  ${postTitleFontVar ? `.post-card-title, [data-pagefind-meta="title"] { font-family: var(--font-post-title, inherit); }` : ""}
+  ${quoteFontVar ? `blockquote { font-family: var(--font-quote, inherit); }` : ""}
+  ${widgetTitleFontVar ? `.widget-title { font-family: var(--font-widget-title, inherit); }` : ""}
+  ${metaFontVar ? `.meta-date { font-family: var(--font-meta, inherit); }` : ""}
+  ${numberFontVar ? `[data-stat-value] { font-family: var(--font-number, inherit); font-variant-numeric: tabular-nums; }` : ""}
 `}
 />
 

@@ -112,6 +112,24 @@ export const fontsList: FontDefinition[] = [
 		},
 		fallbacks: ["sans-serif"],
 	},
+	// 保时捷粗圆（华为保时捷设计主题字体）
+	// 原始 TTF 8.6 MB / 21992 字形，源文件直接放在 public/assets/fonts/，
+	// 构建期由 scripts/subset-fonts.ts 按页面实际字符子集化为 woff2，不进部署包原文件
+	{
+		name: "Porsche Bold",
+		cssVariable: "--font-porsche",
+		provider: "local",
+		options: {
+			variants: [
+				{
+					src: ["./public/assets/fonts/PorscheBold.ttf"],
+					weight: "400",
+					style: "normal",
+				},
+			],
+		},
+		fallbacks: ["sans-serif"],
+	},
 ];
 
 // ─── 字体选择与区域覆盖 ─────────────────────────────────────
@@ -120,24 +138,47 @@ export const fontConfig: FontSelectionConfig = {
 	enable: true,
 	// 当前选择的字体 CSS 变量名（对应上方 fonts 中的 cssVariable）
 	// 使用 "system" 表示系统字体（不加载任何自定义字体）
+	// 正文/全局：思源黑体（可读性优先），其余位置见下方区域字段
 	selected: ["--font-noto-sans-sc"],
 
 	// 各区域独立字体设置（填写上方 fonts 中的 cssVariable，留空则使用全局 selected 字体）
 	// 例如：bannerTitleFont: "--font-inter", 表示主页横幅主标题使用 Inter 字体
-	// 主页横幅主标题字体
-	bannerTitleFont: "--font-noto-sans-sc",
-	// 主页横幅副标题字体
-	bannerSubtitleFont: "--font-noto-sans-sc",
-	// 导航栏标题字体
-	navbarTitleFont: "--font-noto-sans-sc",
-	// 代码块字体（用于代码高亮和等宽字体场景）
+	//
+	// 当前分配（7 个字体全部投入使用）：
+	//   正文        Noto Sans SC（思源黑体）
+	//   横幅主标题   GreatVibes（英文花体）—— 主标题是纯英文 "MuyuDada's Blog"，
+	//               若改成中文会因无中文字形回退到系统字体，需同步换回中文可用字体
+	//   横幅副标题   保时捷粗圆（中英混排，粗圆有辨识度）
+	//   导航栏站名   保时捷粗圆
+	//   文章标题     霞鹜臻楷（楷体，卡片标题 + 详情页标题）
+	//   引用块       霞鹜臻楷（中文排版惯例：引文用楷体）
+	//   侧栏卡片标题 霞鹜臻楷
+	//   日期/元信息  Inter（数字与拉丁更清爽）
+	//   统计数字     Zen Maru Gothic（圆体数字）
+	//   代码块       JetBrains Mono
+	bannerTitleFont: "--font-greatvibes",
+	bannerSubtitleFont: "--font-porsche",
+	navbarTitleFont: "--font-porsche",
 	codeFont: "--font-jetbrains-mono",
+	postTitleFont: "--font-lxgw-wenkai",
+	quoteFont: "--font-lxgw-wenkai",
+	widgetTitleFont: "--font-porsche",
+	metaFont: "--font-inter",
+	numberFont: "--font-zen-maru-gothic",
 
 	// 本地字体子集化配置（构建时由 scripts/subset-fonts.ts 处理）
 	// key 为 fonts 数组中对应的 cssVariable，value 为子集化选项
 	subsetFonts: {
 		"--font-greatvibes": {
 			// 额外包含的字符
+			extraChars: "",
+		},
+		"--font-porsche": {
+			// 额外包含的字符：评论昵称、追番标题等动态内容里的生僻字可补在这里
+			extraChars: "",
+		},
+		"--font-lxgw-wenkai": {
+			// 额外包含的字符：文章标题、侧栏标题里可能出现的生僻字可补在这里
 			extraChars: "",
 		},
 		"--font-noto-sans-sc": {

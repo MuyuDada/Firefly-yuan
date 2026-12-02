@@ -34,6 +34,11 @@ export function collectUsedFontCssVars(
 	if (config.bannerSubtitleFont) used.add(config.bannerSubtitleFont);
 	if (config.navbarTitleFont) used.add(config.navbarTitleFont);
 	if (config.codeFont) used.add(config.codeFont);
+	if (config.postTitleFont) used.add(config.postTitleFont);
+	if (config.quoteFont) used.add(config.quoteFont);
+	if (config.widgetTitleFont) used.add(config.widgetTitleFont);
+	if (config.metaFont) used.add(config.metaFont);
+	if (config.numberFont) used.add(config.numberFont);
 
 	return used;
 }
