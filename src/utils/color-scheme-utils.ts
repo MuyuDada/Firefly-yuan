@@ -439,6 +439,12 @@ function hexToRgbChannels(hex: string): string | null {
  */
 export function applyColorScheme(): void {
 	if (!isBrowser()) return;
+	// 动物岛主题自带整套色板：跳过 M3 配色写入，并清掉可能残留的内联变量，
+	// 否则 --primary / --card-bg 等会被内联样式盖掉（内联优先级高于样式表）。
+	if (document.documentElement.dataset.uiTheme === "animal-island") {
+		clearColorScheme();
+		return;
+	}
 	// 功能关闭时回到 Firefly 原生 oklch 配色（并清掉首帧缓存，避免下次刷新又被回放）
 	if (colorSchemeConfig?.enable === false) {
 		clearColorScheme();

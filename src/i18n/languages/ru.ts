@@ -294,6 +294,7 @@ export const ru: Translation = {
 	[Key.heatmapContributions]: "вкладов",
 
 	[Key.themeColor]: "Цвет темы",
+	[Key.uiTheme]: "Тема интерфейса",
 
 	[Key.lightMode]: "Светлая",
 	[Key.darkMode]: "Тёмная",

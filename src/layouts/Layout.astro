@@ -32,6 +32,7 @@ import {
 	profileConfig,
 	siteConfig,
 	textureConfig,
+	uiThemeConfig,
 } from "@/config";
 import {
 	BANNER_HEIGHT,
@@ -167,7 +168,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 ---
 
 <!doctype html>
-<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-glass-distortion="on" data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"}>
+<html lang={siteLang} class="bg-(--page-bg) text-[14px] md:text-[16px]" data-wallpaper-mode={backgroundWallpaper.mode} data-fullscreen-layout={fullscreenLayout} data-has-wallpaper={hasWallpaper ? "" : undefined} data-glass-distortion="on" data-tag-style={siteConfig.tagStyle ?? "pill"} data-category-style={siteConfig.categoryStyle ?? "rectangle"} data-ui-theme={uiThemeConfig.enable ? uiThemeConfig.default : undefined}>
   <head>
     <meta charset="UTF-8" />
     <style is:inline>
@@ -374,6 +375,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
         textureEnabled: textureConfig.enable,
         defaultTexturePreset: textureConfig.defaultPreset,
         defaultTextureOpacity: textureConfig.defaultOpacity,
+        uiThemeEnabled: uiThemeConfig.enable,
+        defaultUiTheme: uiThemeConfig.default,
       }}
     >
       // 主题初始化 - 与setting-utils.ts保持一致
@@ -415,6 +418,21 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
         isDark ? darkTheme : lightTheme
       );
 
+      // 界面主题（UI Theme）：决定整套设计语言，与明暗模式正交。
+      // 首帧就落到 <html data-ui-theme>，避免「先原生样式 → 再切换」的闪烁。
+      (function applyUiTheme() {
+        if (!uiThemeEnabled) return;
+        const KNOWN_UI_THEMES = ["firefly", "animal-island"];
+        let theme = defaultUiTheme;
+        try {
+          const saved = localStorage.getItem("ui-theme");
+          if (saved && KNOWN_UI_THEMES.includes(saved)) theme = saved;
+        } catch {
+          // 隐私模式下 localStorage 不可读，退回默认主题
+        }
+        document.documentElement.dataset.uiTheme = theme;
+      })();
+
       // Load the hue from local storage
       const hue = localStorage.getItem("hue") || configHue;
       document.documentElement.style.setProperty("--hue", hue);
@@ -425,6 +443,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       // 签名格式见 src/utils/color-scheme-utils.ts 的 colorSchemeSignature()，改动需同步。
       (function applyCachedColorScheme() {
         if (!schemeEnabled) return;
+        // 动物岛主题自带完整色板：跳过 M3 配色回放，否则内联变量会盖掉主题色
+        if (document.documentElement.dataset.uiTheme === "animal-island") return;
         try {
           const raw = localStorage.getItem("mc-scheme-cache");
           if (!raw) return;

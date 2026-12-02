@@ -289,6 +289,7 @@ export const ja: Translation = {
 	[Key.heatmapContributions]: "回の貢献",
 
 	[Key.themeColor]: "テーマカラー",
+	[Key.uiTheme]: "UIテーマ",
 
 	[Key.lightMode]: "ライト",
 	[Key.darkMode]: "ダーク",

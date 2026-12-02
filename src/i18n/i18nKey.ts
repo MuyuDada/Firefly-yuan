@@ -134,6 +134,7 @@ enum I18nKey {
 	vizFoliaExit = "vizFoliaExit",
 
 	themeColor = "themeColor",
+	uiTheme = "uiTheme",
 
 	lightMode = "lightMode",
 	darkMode = "darkMode",

@@ -39,7 +39,15 @@ const className = Astro.props.class;
         <div class="widget-title font-bold transition text-lg text-neutral-900 dark:text-neutral-100 relative ml-8 mt-4 mb-2
             before:w-1 before:h-4 before:rounded-md before:bg-(--primary)
             before:absolute before:left-[-16px] before:top-[5.5px] flex items-center justify-between">
-            <span class="widget-name">{name}</span>
+            {/* 丝带横幅：仅在 animal-island 主题下显示，其余主题由 CSS 隐藏装饰层、只留文字 */}
+            <span class="widget-ribbon">
+                <span class="widget-ribbon-back widget-ribbon-back-l"></span>
+                <span class="widget-ribbon-back widget-ribbon-back-r"></span>
+                <span class="widget-ribbon-fold widget-ribbon-fold-l"></span>
+                <span class="widget-ribbon-fold widget-ribbon-fold-r"></span>
+                <span class="widget-ribbon-front"></span>
+                <span class="widget-name">{name}</span>
+            </span>
             <slot name="title-icon" />
         </div>
     )}

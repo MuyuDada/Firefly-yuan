@@ -6,10 +6,12 @@ interface Props {
 }
 const { badge, url, label } = Astro.props;
 ---
+<!-- 原生 Tailwind 类保留给 firefly 主题；animal-island 主题由 .widget-link-item 规则覆盖 -->
 <a
     href={url}
     aria-label={label}
     class:list={`
+            widget-link-item
             flex
             items-center
             focus-ring-inset
@@ -22,7 +24,7 @@ const { badge, url, label } = Astro.props;
             transition-all
             pl-2
             hover:pl-3
-            
+
             text-neutral-700
             hover:text-(--primary)
             dark:text-neutral-300
@@ -35,7 +37,7 @@ const { badge, url, label } = Astro.props;
             <slot></slot>
         </div>
         { badge !== undefined && badge !== null && badge !== '' &&
-            <div class="transition px-2 h-7 ml-4 min-w-8 rounded-lg text-sm font-bold
+            <div class="widget-count-badge transition px-2 h-7 ml-4 min-w-8 rounded-lg text-sm font-bold
                 text-(--btn-content) dark:text-(--deep-text)
                 bg-[oklch(0.95_0.025_var(--hue))] dark:bg-(--primary)
                 flex items-center justify-center">

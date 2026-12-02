@@ -277,6 +277,7 @@ export const zh_TW: Translation = {
 	[Key.heatmapContributions]: "次貢獻",
 
 	[Key.themeColor]: "主題色相",
+	[Key.uiTheme]: "介面主題",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

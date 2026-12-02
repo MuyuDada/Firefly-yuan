@@ -289,6 +289,7 @@ export const ko: Translation = {
 	[Key.heatmapContributions]: "회 기여",
 
 	[Key.themeColor]: "테마 색상",
+	[Key.uiTheme]: "인터페이스 테마",
 
 	[Key.lightMode]: "라이트",
 	[Key.darkMode]: "다크",

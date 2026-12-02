@@ -78,6 +78,7 @@ import {
 	backgroundWallpaper,
 	displaySettingsConfig,
 	siteConfig,
+	uiThemeConfig,
 } from "@/config";
 import type {
 	ColorSpec,
@@ -103,6 +104,12 @@ import {
 	setTexturePreset,
 	TEXTURE_PRESET_ORDER,
 } from "@/utils/color-scheme-utils";
+import {
+	getUiTheme,
+	isUiThemeSwitchable,
+	setUiTheme,
+	UI_THEME_OPTIONS,
+} from "@/utils/ui-theme-utils";
 
 type OverlaySliderItem = {
 	key: "opacity" | "blur" | "cardOpacity";
@@ -121,6 +128,9 @@ type TabKey = "appearance" | "wallpaper" | "effects";
 
 let hue = $state(getHue());
 const defaultHue = getDefaultHue();
+// 界面主题：整套设计语言（动物岛 / 原生），与色相、明暗模式正交
+let uiTheme = $state(getUiTheme());
+const showUiTheme = isUiThemeSwitchable();
 let wallpaperMode: WALLPAPER_MODE = $state(backgroundWallpaper.mode);
 const defaultWallpaperMode = backgroundWallpaper.mode;
 let fullscreenLayout: FullscreenWallpaperLayout = $state(
@@ -398,7 +408,8 @@ let liquidGlassSettingsIsDefault = $derived(
 );
 
 const hasAnyContent = $derived(
-	showThemeColor ||
+	showUiTheme ||
+		showThemeColor ||
 		isWallpaperSwitchable ||
 		isFullscreenLayoutSwitchable ||
 		allowLayoutSwitch ||
@@ -411,7 +422,8 @@ const hasAnyContent = $derived(
 
 // --- Tab visibility ---
 const hasAppearanceTab = $derived(
-	showThemeColor ||
+	showUiTheme ||
+		showThemeColor ||
 		allowLayoutSwitch ||
 		isCardBorderSwitchable ||
 		isCardFollowThemeSwitchable ||
@@ -1001,8 +1013,34 @@ $effect(() => {
 
 	<!-- Appearance Tab: Theme Color + Layout -->
 	{#if activeTab === "appearance"}
+		<!-- UI Theme Section -->
+		{#if showUiTheme}
+		<div>
+			<div class="section-title">
+				{i18n(I18nKey.uiTheme)}
+			</div>
+			<div class="flex gap-2">
+				{#each UI_THEME_OPTIONS as opt (opt.value)}
+				<button
+					aria-label={opt.label}
+					class="flex-1 btn-regular rounded-md py-2 px-3 flex items-center justify-center gap-2 active:scale-95 transition-all relative overflow-hidden"
+					class:opacity-60={uiTheme !== opt.value}
+					class:bg-(--btn-regular-bg-hover)={uiTheme === opt.value}
+					onclick={() => {
+						uiTheme = opt.value;
+						setUiTheme(opt.value);
+					}}
+					title={opt.label}
+				>
+					<span class="text-xs font-medium">{opt.label}</span>
+				</button>
+				{/each}
+			</div>
+		</div>
+		{/if}
+
 		<!-- Theme Color Section -->
-		{#if showThemeColor}
+		{#if showThemeColor && uiTheme !== "animal-island"}
 		<div class="">
 			<div class="section-title">
 				{i18n(I18nKey.themeColor)}
@@ -1124,7 +1162,7 @@ $effect(() => {
 		{/if}
 
 		<!-- Color Scheme Section: Color Style + Color Spec -->
-		{#if hasColorSchemeSettings}
+		{#if hasColorSchemeSettings && uiTheme !== "animal-island"}
 		<div>
 			<div class="section-title">
 				{i18n(I18nKey.colorStyle)}

@@ -10,6 +10,8 @@
 @import './texture.css';
 @import './categories.css';
 @import './layout-base.css';
+@import './themes/animal-island.css';
+@import './animal-sidebar.css';
 
 @plugin '@tailwindcss/typography';
 

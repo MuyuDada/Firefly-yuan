@@ -295,6 +295,7 @@ export const en: Translation = {
 	[Key.heatmapContributions]: "contributions",
 
 	[Key.themeColor]: "Theme Color",
+	[Key.uiTheme]: "Interface Theme",
 
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",

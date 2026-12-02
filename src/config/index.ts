@@ -79,6 +79,7 @@ export { coverImageConfig } from "./coverImageConfig"; // 封面图配置
 export { deviceStatusConfig } from "./deviceStatusConfig"; // 电脑状态组件配置
 export { devicesConfig } from "./devicesConfig"; // 设备展示页配置
 export { displaySettingsConfig } from "./displaySettingsConfig"; // 显示设置面板开关配置
+export { uiThemeConfig } from "./uiThemeConfig"; // 界面主题配置（动物岛风格 / 原生）
 export { dynamicConfig } from "./dynamicConfig"; // 动态页面配置
 export {
 	clickParticleConfig,
