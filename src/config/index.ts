@@ -85,6 +85,7 @@ export {
 	clickParticleConfig,
 	cursorConfig,
 	fairyDustConfig,
+	clickFxConfig,
 	inputFireConfig,
 	sakuraConfig,
 } from "./effectsConfig"; // 动画特效配置（樱花、光标、点击粒子等）

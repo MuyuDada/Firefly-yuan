@@ -15,6 +15,7 @@ import type {
 } from "@/types/config";
 import {
 	backgroundWallpaper,
+	clickFxConfig,
 	clickParticleConfig,
 	cursorConfig,
 	displaySettingsConfig,
@@ -1308,7 +1309,9 @@ export function setClickParticleEnabled(enabled: boolean): void {
 
 // Fairy dust functions
 export function getDefaultFairyDustEnabled(): boolean {
-	return fairyDustConfig?.enable ?? false;
+	// 面板里这一项现在驱动「点击拖尾特效」（components/features/ClickFxEffect.astro），
+	// 存储键 fairyDustEnabled 保留不变，避免老访客的本地开关失效
+	return clickFxConfig?.enable ?? false;
 }
 
 export function getStoredFairyDustEnabled(): boolean {

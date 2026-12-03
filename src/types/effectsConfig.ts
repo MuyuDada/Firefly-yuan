@@ -118,3 +118,21 @@ export type InputFireConfig = {
 	size: number; // 粒子边长（px）
 	zIndex: number; // 层级
 };
+
+/**
+ * 点击特效 + 鼠标拖尾配置（蔚蓝档案风格，基于 ba-click-fx）
+ * 渲染由库自行管理：默认 WebGL2，GPU 不可用时降级 Canvas 2D。
+ */
+export type ClickFxConfig = {
+	enable: boolean; // 是否启用（面板开关的默认值）
+	themeColor: string; // 主题色，六位十六进制；非法值由库回落为游戏蓝
+	scale: number; // 整体缩放
+	opacity: number; // 整体不透明度
+	clickEnabled: boolean; // 点击时的溶解圆环与碎片
+	trailEnabled: boolean; // 光标拖尾
+	trailAlways: boolean; // true = 移动即显示拖尾；false = 需按住指针
+	bloom: number; // 辉光强度，默认 1.7
+	maxDpr: number; // 渲染 DPR 上限，控制高分屏开销
+	disableOnMobile: boolean; // 窄屏（<=767px）禁用，移动端 WebGL 开销较高
+	respectReducedMotion: boolean; // 尊重系统「减少动态效果」
+};

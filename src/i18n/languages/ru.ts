@@ -583,7 +583,7 @@ export const ru: Translation = {
 	[Key.bubbleEffect]: "Анимация пузырьков",
 	[Key.customCursor]: "Свой курсор",
 	[Key.clickParticleEffect]: "Частицы при клике",
-	[Key.fairyDustEffect]: "Звёздный след",
+	[Key.fairyDustEffect]: "Клик и след",
 	[Key.inputFireEffect]: "Огненный ввод",
 	[Key.effectsSettings]: "Настройки эффектов",
 	[Key.overlaySettings]: "Настройки прозрачности",

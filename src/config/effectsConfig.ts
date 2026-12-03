@@ -1,4 +1,5 @@
 import type {
+	ClickFxConfig,
 	ClickParticleConfig,
 	CursorConfig,
 	FairyDustConfig,
@@ -221,4 +222,38 @@ export const inputFireConfig: InputFireConfig = {
 
 	// 层级，需盖住所有页面元素
 	zIndex: 999999,
+};
+
+// 点击特效 + 鼠标拖尾（蔚蓝档案风格，基于 ba-click-fx，MIT）
+// 参数参考游戏内 Unity 资源；库体积较大，组件里用动态 import 在首屏空闲后加载
+export const clickFxConfig: ClickFxConfig = {
+	// 是否启用（显示设置面板里的开关以此作为默认值）
+	enable: true,
+
+	// 主题色：蔚蓝档案游戏蓝
+	themeColor: "#4ca7ff",
+
+	// 整体缩放与不透明度
+	scale: 1,
+	opacity: 1,
+
+	// 点击时的溶解圆环 + 碎片
+	clickEnabled: true,
+
+	// 光标拖尾
+	trailEnabled: true,
+	// true = 移动即出拖尾（不需要按住指针）
+	trailAlways: true,
+
+	// 辉光强度
+	bloom: 1.7,
+
+	// 渲染 DPR 上限，防止 4K 屏上过度绘制
+	maxDpr: 2,
+
+	// 移动端默认也开启；若嫌发热可改 true
+	disableOnMobile: false,
+
+	// 尊重系统「减少动态效果」设置
+	respectReducedMotion: true,
 };

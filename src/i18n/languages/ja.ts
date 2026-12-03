@@ -575,7 +575,7 @@ export const ja: Translation = {
 	[Key.bubbleEffect]: "バブルアニメーション",
 	[Key.customCursor]: "カスタムカーソル",
 	[Key.clickParticleEffect]: "クリックパーティクル",
-	[Key.fairyDustEffect]: "星屑トレイル",
+	[Key.fairyDustEffect]: "クリック＆トレイル",
 	[Key.inputFireEffect]: "入力ファイアエフェクト",
 	[Key.effectsSettings]: "エフェクト設定",
 	[Key.overlaySettings]: "透明設定",

@@ -583,7 +583,7 @@ export const en: Translation = {
 	[Key.bubbleEffect]: "Bubbling Animation",
 	[Key.customCursor]: "Custom Cursor",
 	[Key.clickParticleEffect]: "Click Particle Effect",
-	[Key.fairyDustEffect]: "Fairy Dust Trail",
+	[Key.fairyDustEffect]: "Click & Cursor FX",
 	[Key.inputFireEffect]: "Input Fire Effect",
 	[Key.effectsSettings]: "Effects Settings",
 	[Key.overlaySettings]: "Transparency Settings",

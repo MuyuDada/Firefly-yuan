@@ -576,7 +576,7 @@ export const ko: Translation = {
 	[Key.bubbleEffect]: "버블 애니메이션",
 	[Key.customCursor]: "커스텀 커서",
 	[Key.clickParticleEffect]: "클릭 파티클 효과",
-	[Key.fairyDustEffect]: "별가루 트레일",
+	[Key.fairyDustEffect]: "클릭 & 트레일",
 	[Key.inputFireEffect]: "입력 불꽃 효과",
 	[Key.effectsSettings]: "효과 설정",
 	[Key.overlaySettings]: "투명도 설정",

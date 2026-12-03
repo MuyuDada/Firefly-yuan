@@ -559,7 +559,7 @@ export const zh_CN: Translation = {
 	[Key.bubbleEffect]: "冒泡动画",
 	[Key.customCursor]: "自定义光标",
 	[Key.clickParticleEffect]: "点击粒子特效",
-	[Key.fairyDustEffect]: "星尘拖尾特效",
+	[Key.fairyDustEffect]: "点击拖尾特效",
 	[Key.inputFireEffect]: "输入火焰特效",
 	[Key.effectsSettings]: "特效设置",
 	[Key.overlaySettings]: "透明设置",

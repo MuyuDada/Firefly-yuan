@@ -1,0 +1,112 @@
+---
+// 点击特效与鼠标拖尾：蔚蓝档案（Blue Archive）风格。
+// 基于 ba-click-fx（MIT），默认 WebGL2 渲染，GPU 不可用时由库内部降级 Canvas 2D，
+// 没有活跃特效时会自行停止动画调度。
+//
+// 库体积较大（压缩后约 418KB），所以用动态 import：首屏空闲后才去加载，
+// 不进首屏包、不抢首屏带宽。配置见 src/config/effectsConfig.ts 的 clickFxConfig。
+---
+
+<script>
+	import { clickFxConfig } from "@/config";
+
+	/** 只用到开关相关方法的实例接口，避免把整个库的类型带进主 chunk */
+	interface ClickFxInstance {
+		updateConfig: (patch: Record<string, unknown>) => unknown;
+		setThemeColor: (color: string) => void;
+		setFxParam: (path: string, value: number) => boolean;
+		getConfig: () => { resolvedEffectBackend?: string };
+		boom: (x?: number, y?: number) => void;
+		destroy: () => void;
+	}
+
+	/** 实例挂到 window：一是在控制台能直接调试（boom / updateConfig），二是便于设置面板联动 */
+	type ClickFxWindow = Window & { __baClickFx?: ClickFxInstance };
+
+	let instance: ClickFxInstance | null = null;
+	let loading = false;
+
+	const prefersReducedMotion = (): boolean =>
+		clickFxConfig.respectReducedMotion &&
+		window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+	const blockedOnMobile = (): boolean =>
+		clickFxConfig.disableOnMobile &&
+		window.matchMedia("(max-width: 767px)").matches;
+
+	/** 开关沿用显示设置面板里原来「星尘拖尾」那一项（localStorage: fairyDustEnabled） */
+	function storedEnabled(): boolean {
+		try {
+			const raw = localStorage.getItem("fairyDustEnabled");
+			return raw === null ? clickFxConfig.enable : raw === "true";
+		} catch {
+			return clickFxConfig.enable;
+		}
+	}
+
+	/** 按开关同步两个子效果（点击圆环 / 拖尾） */
+	function applyEnabled(enabled: boolean): void {
+		instance?.updateConfig({
+			clickEnabled: enabled && clickFxConfig.clickEnabled,
+			trailEnabled: enabled && clickFxConfig.trailEnabled,
+		});
+	}
+
+	async function ensureInstance(): Promise<void> {
+		if (instance || loading) return;
+		if (!clickFxConfig.enable || prefersReducedMotion() || blockedOnMobile()) {
+			return;
+		}
+
+		loading = true;
+		try {
+			const { BAClickFX } = await import("ba-click-fx");
+			instance = new BAClickFX({
+				// 全屏覆盖层 + 屏幕混合 + DOM 背景采样，官方推荐给普通网页的组合
+				outputCompositing: "browser-overlay",
+				hostCompositing: "screen",
+				hostCompositingSurface: "dom-backdrop",
+				themeColor: clickFxConfig.themeColor,
+				scale: clickFxConfig.scale,
+				opacity: clickFxConfig.opacity,
+				clickEnabled: clickFxConfig.clickEnabled,
+				trailEnabled: clickFxConfig.trailEnabled,
+				trailAlways: clickFxConfig.trailAlways,
+				maxDpr: clickFxConfig.maxDpr,
+			}) as unknown as ClickFxInstance;
+			// 辉光强度不在构造选项里，要通过参数树单独写（默认 1.7）
+			instance.setFxParam("bloom.intensity", clickFxConfig.bloom);
+			(window as ClickFxWindow).__baClickFx = instance;
+			applyEnabled(storedEnabled());
+		} catch (error) {
+			// GPU / WebGL 不可用等情况下库会自行降级，走到这里多半是加载失败，
+			// 静默降级即可，不要因为一个装饰特效打断页面
+			console.warn("[click-fx] 初始化失败，已跳过该特效：", error);
+		} finally {
+			loading = false;
+		}
+	}
+
+	// 显示设置面板里切换开关时同步（事件由 setting-utils 的 writeStoredToggle 派发）
+	window.addEventListener("fairyDustToggle", (event) => {
+		const enabled = (event as CustomEvent<{ enabled?: boolean }>).detail
+			?.enabled;
+		if (typeof enabled !== "boolean") return;
+		if (enabled) {
+			void ensureInstance().then(() => applyEnabled(true));
+		} else {
+			applyEnabled(false);
+		}
+	});
+
+	const start = (): void => {
+		if (storedEnabled()) void ensureInstance();
+	};
+
+	// 首屏空闲后再加载，避免和字体、图片争带宽
+	if ("requestIdleCallback" in window) {
+		window.requestIdleCallback(start, { timeout: 3000 });
+	} else {
+		window.setTimeout(start, 1500);
+	}
+</script>

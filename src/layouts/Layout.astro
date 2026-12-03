@@ -7,7 +7,7 @@ import ReadingProgress from "@components/controls/ReadingProgress.astro";
 import ClickParticleEffect from "@components/features/ClickParticleEffect.astro";
 import CodeGroupManager from "@components/features/CodeGroupManager.astro";
 import CursorEffect from "@components/features/CursorEffect.astro";
-import FairyDustEffect from "@components/features/FairyDustEffect.astro";
+import ClickFxEffect from "@components/features/ClickFxEffect.astro";
 import FancyboxManager from "@components/features/FancyboxManager.astro";
 import FontSetup from "@components/features/FontSetup.astro";
 import GithubCardManager from "@components/features/GithubCardManager.astro";
@@ -671,7 +671,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     <!-- 均通过设置面板的开关事件实时启停，详见 src/components/features/ 下对应组件 -->
     <CursorEffect />
     <ClickParticleEffect />
-    <FairyDustEffect />
+    <ClickFxEffect />
     <InputFireEffect />
     <!-- 全屏页面加载动画（猫咪主题）：挂在 Swup containers 之外，切页时不被替换 -->
     <PageLoader />
