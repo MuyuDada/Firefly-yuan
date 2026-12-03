@@ -127,20 +127,8 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		name: "链接",
 		url: "#",
 		icon: "material-symbols:link",
-		// 子菜单
+		// 子菜单（按名称长度从短到长排列）
 		children: [
-			{
-				name: "GitHub",
-				url: "https://github.com/muyudada",
-				external: true,
-				icon: "fa7-brands:github",
-			},
-			{
-				name: "Gitee",
-				url: "https://gitee.com/muyudada",
-				external: true,
-				icon: "fa7-brands:gitee",
-			},
 			{
 				name: "个人主页",
 				url: "https://muyuhome.cc.cd",
@@ -160,16 +148,34 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				icon: "material-symbols:photo-library",
 			},
 			{
-				name: "Folia播放器",
-				url: "https://music.muyudada.dpdns.org",
+				name: "交互小屋",
+				url: "https://3droom.muyudada.dpdns.org/",
 				external: true,
-				icon: "material-symbols:music-note-rounded",
+				icon: "material-symbols:view-in-ar",
 			},
 			{
 				name: "站点检测",
 				url: "https://site.muyudada.dpdns.org",
 				external: true,
 				icon: "material-symbols:timeline",
+			},
+			{
+				name: "Gitee",
+				url: "https://gitee.com/muyudada",
+				external: true,
+				icon: "fa7-brands:gitee",
+			},
+			{
+				name: "GitHub",
+				url: "https://github.com/muyudada",
+				external: true,
+				icon: "fa7-brands:github",
+			},
+			{
+				name: "Folia播放器",
+				url: "https://music.muyudada.dpdns.org",
+				external: true,
+				icon: "material-symbols:music-note-rounded",
 			},
 		],
 	});
