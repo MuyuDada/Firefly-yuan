@@ -127,8 +127,20 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 		name: "链接",
 		url: "#",
 		icon: "material-symbols:link",
-		// 子菜单（按名称长度从短到长排列）
+		// 子菜单（按名称渲染宽度从短到长排列：Gitee 40px → GitHub 55px → 四字中文 64px → Folia播放器 84px）
 		children: [
+			{
+				name: "Gitee",
+				url: "https://gitee.com/muyudada",
+				external: true,
+				icon: "fa7-brands:gitee",
+			},
+			{
+				name: "GitHub",
+				url: "https://github.com/muyudada",
+				external: true,
+				icon: "fa7-brands:github",
+			},
 			{
 				name: "个人主页",
 				url: "https://muyuhome.cc.cd",
@@ -158,18 +170,6 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				url: "https://site.muyudada.dpdns.org",
 				external: true,
 				icon: "material-symbols:timeline",
-			},
-			{
-				name: "Gitee",
-				url: "https://gitee.com/muyudada",
-				external: true,
-				icon: "fa7-brands:gitee",
-			},
-			{
-				name: "GitHub",
-				url: "https://github.com/muyudada",
-				external: true,
-				icon: "fa7-brands:github",
 			},
 			{
 				name: "Folia播放器",
