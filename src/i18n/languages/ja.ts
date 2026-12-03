@@ -100,6 +100,8 @@ export const ja: Translation = {
 	[Key.vizFoliaMode]: "フルスクリーン歌詞テーマ",
 	[Key.vizFoliaModeHint]: "全画面歌詞アニメーションへ切り替えます。再度クリックまたは Esc で戻ります",
 	[Key.vizFoliaExit]: "フルスクリーン歌詞を終了",
+	[Key.musicFloatingLyrics]: "フローティング歌詞",
+	[Key.musicCloseFloatingLyrics]: "フローティング歌詞を閉じる",
 
 	// お知らせ
 	[Key.announcement]: "お知らせ",

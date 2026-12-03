@@ -101,6 +101,8 @@ export const ru: Translation = {
 	[Key.vizFoliaMode]: "Тема полноэкранного текста",
 	[Key.vizFoliaModeHint]: "Полноэкранная анимация текста; повторное нажатие или Esc — выход",
 	[Key.vizFoliaExit]: "Выйти из полноэкранного текста",
+	[Key.musicFloatingLyrics]: "Плавающие субтитры",
+	[Key.musicCloseFloatingLyrics]: "Закрыть плавающие субтитры",
 
 	// Объявление
 	[Key.announcement]: "Объявление",

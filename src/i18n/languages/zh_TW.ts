@@ -99,6 +99,8 @@ export const zh_TW: Translation = {
 	[Key.vizFoliaMode]: "全螢幕歌詞主題",
 	[Key.vizFoliaModeHint]: "進入音樂頁全螢幕歌詞動畫，再次點擊或按 Esc 退出",
 	[Key.vizFoliaExit]: "退出全螢幕歌詞",
+	[Key.musicFloatingLyrics]: "懸浮歌詞",
+	[Key.musicCloseFloatingLyrics]: "關閉懸浮歌詞",
 
 	// 公告欄
 	[Key.announcement]: "公告",

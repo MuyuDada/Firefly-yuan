@@ -9,6 +9,7 @@ import CodeGroupManager from "@components/features/CodeGroupManager.astro";
 import CursorEffect from "@components/features/CursorEffect.astro";
 import ClickFxEffect from "@components/features/ClickFxEffect.astro";
 import FancyboxManager from "@components/features/FancyboxManager.astro";
+import FloatingLyrics from "@components/features/FloatingLyrics.astro";
 import FontSetup from "@components/features/FontSetup.astro";
 import GithubCardManager from "@components/features/GithubCardManager.astro";
 import InputFireEffect from "@components/features/InputFireEffect.astro";
@@ -20,6 +21,7 @@ import TitleChange from "@components/features/TitleChange.astro";
 import WavesEffect from "@components/features/WavesEffect.astro";
 import ConfigCarrier from "@components/layout/ConfigCarrier.astro";
 import WelcomeToast from "@components/widget/WelcomeToast.astro";
+import BrowserChrome from "@/components/layout/BrowserChrome.astro";
 
 import {
 	analyticsConfig,
@@ -264,9 +266,9 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       )
     }
 
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="generator" content={Astro.generator} />
-    <meta name="theme-color" content={`hsl(${siteConfig.themeColor.hue} 90% 60%)`} />
+    <meta name="theme-color" content={`hsl(${siteConfig.themeColor.hue} 12% 96%)`} />
     {
       favicons.map((favicon) => (
         <link
@@ -436,6 +438,9 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       // Load the hue from local storage
       const hue = localStorage.getItem("hue") || configHue;
       document.documentElement.style.setProperty("--hue", hue);
+      // 首帧先匹配深浅背景，BrowserChrome 随后同步实际计算后的主题底色。
+      const browserThemeMeta = document.querySelector('meta[name="theme-color"]');
+      if (browserThemeMeta) browserThemeMeta.setAttribute("content", `hsl(${hue} 12% ${document.documentElement.classList.contains("dark") ? "10%" : "96%"})`);
 
       // Color Style / Color Spec：回放上次生成的 M3 配色。
       // 配色计算依赖 @material/material-color-utilities（数千行），不能塞进首帧内联脚本，
@@ -598,6 +603,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     ]}
   >
     <!-- 自定义光标、点击粒子、星尘拖尾、输入火焰由 src/components/features/ 下的组件接管 -->
+    <BrowserChrome />
     <!-- 首帧前按运行时壁纸模式翻转卡片透明类（布局已由 data-wallpaper-mode 属性规则接管） -->
     <script is:inline>
       (function () {
@@ -647,6 +653,9 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     {(musicPlayerConfig.showInNavbar || musicPlayerConfig.showInSidebar !== false) && (
       <MusicPlayerView />
     )}
+
+    <!-- 悬浮歌词：底部居中三行歌词条，移动端时为一行，播放时出现，可点右侧 X 关闭 -->
+    {musicPlayerConfig.showFloatingLyrics !== false && <FloatingLyrics />}
 
 
     <!-- Sakura Effect -->

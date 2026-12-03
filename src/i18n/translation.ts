@@ -1,6 +1,7 @@
 import { siteConfig } from "../config";
 import type I18nKey from "./i18nKey";
 import { en } from "./languages/en";
+import { es as esBase } from "./languages/es";
 import { ja } from "./languages/ja";
 import { ko } from "./languages/ko";
 import { ru } from "./languages/ru";
@@ -12,6 +13,9 @@ export type Translation = {
 };
 
 const defaultTranslation = en;
+
+// 上游西班牙语词条不包含本站自定义键，这里以英文兜底后再并入映射表
+const es: Translation = Object.assign({}, en, esBase);
 
 const map: { [key: string]: Translation } = {
 	en: en,
@@ -26,6 +30,8 @@ const map: { [key: string]: Translation } = {
 	ru_ru: ru,
 	ko: ko,
 	ko_kr: ko,
+	es: es,
+	es_es: es,
 };
 
 export function getTranslation(lang: string): Translation {

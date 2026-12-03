@@ -102,6 +102,8 @@ export const en: Translation = {
 	[Key.vizFoliaMode]: "Fullscreen Theme",
 	[Key.vizFoliaModeHint]: "Immersive fullscreen lyric animation; click again or press Esc to exit",
 	[Key.vizFoliaExit]: "Exit fullscreen lyrics",
+	[Key.musicFloatingLyrics]: "Floating Lyrics",
+	[Key.musicCloseFloatingLyrics]: "Close floating lyrics",
 
 	// Announcement
 	[Key.announcement]: "Announcement",

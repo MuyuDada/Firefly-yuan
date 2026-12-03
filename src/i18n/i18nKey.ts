@@ -132,6 +132,8 @@ enum I18nKey {
 	vizFoliaMode = "vizFoliaMode",
 	vizFoliaModeHint = "vizFoliaModeHint",
 	vizFoliaExit = "vizFoliaExit",
+	musicFloatingLyrics = "musicFloatingLyrics",
+	musicCloseFloatingLyrics = "musicCloseFloatingLyrics",
 
 	themeColor = "themeColor",
 	uiTheme = "uiTheme",

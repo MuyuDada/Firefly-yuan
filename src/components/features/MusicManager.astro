@@ -563,6 +563,7 @@ const managerConfigStr = JSON.stringify({
             durationStr: formatTime(dur)
         });
 
+        updateMediaSessionPositionState(false);
         updateLyricIndex(ct);
         startLyricSync();
     });

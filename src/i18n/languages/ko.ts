@@ -100,6 +100,8 @@ export const ko: Translation = {
 	[Key.vizFoliaMode]: "전체 화면 가사 테마",
 	[Key.vizFoliaModeHint]: "전체 화면 가사 애니메이션으로 전환합니다. 다시 클릭하거나 Esc로 나갑니다",
 	[Key.vizFoliaExit]: "전체 화면 가사 종료",
+	[Key.musicFloatingLyrics]: "플로팅 가사",
+	[Key.musicCloseFloatingLyrics]: "플로팅 가사 닫기",
 
 	// Announcement
 	[Key.announcement]: "공지사항",
