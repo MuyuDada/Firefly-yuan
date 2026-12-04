@@ -3,9 +3,10 @@ import ImageWrapper from "@/components/common/ImageWrapper.astro";
 import ScrollDownIndicator from "@/components/controls/ScrollDownIndicator.astro";
 import BackgroundPlayer from "@/components/features/BackgroundPlayer.astro";
 import BubbleEffect from "@/components/features/BubbleEffect.astro";
+import VantaBackground from "@/components/features/VantaBackground.astro";
 import BannerHomeTextOverlay from "@/components/layout/BannerHomeTextOverlay.astro";
 import BannerPostMetaOverlay from "@/components/layout/BannerPostMetaOverlay.astro";
-import { backgroundWallpaper } from "@/config";
+import { backgroundWallpaper, vantaBackground } from "@/config";
 import type {
 	BannerPostMeta,
 	BannerVisibilityState,
@@ -20,6 +21,8 @@ interface Props {
 }
 
 const { state, backgroundImages, title, bannerPostMeta } = Astro.props;
+// 启用 Vanta 动态背景时，壁纸区域改由 WebGL 渲染，不再加载静态图片
+const useVanta = vantaBackground.enable;
 const wallpaperPosition = state.isFullscreenMode
 	? (backgroundWallpaper.fullscreen?.position ??
 		backgroundWallpaper.banner?.position)
@@ -30,7 +33,9 @@ const wallpaperPosition = state.isFullscreenMode
 {(state.isWallpaperSwitchable || state.isBannerMode || state.isFullscreenMode || state.isOverlayMode) && (
 <div id="wallpaper-wrapper" class="absolute z-10 w-full overflow-hidden" style="--overlay-opacity: ${backgroundWallpaper.overlay?.opacity ?? 0.8}; --overlay-z-index: ${backgroundWallpaper.overlay?.zIndex ?? -1}; --overlay-blur: ${backgroundWallpaper.overlay?.blur ?? 0}px;">
 <!-- 背景图片显示 -->
-    {state.hasMultipleImages ? (
+    {useVanta ? (
+    <VantaBackground />
+    ) : state.hasMultipleImages ? (
     /* 轮播模式：渲染所有图片为 slide-item */
     <div class:list={["relative h-full w-full bg-(--page-bg)", `effect-${state.bannerCarouselEffect}`]} id="banner-images-container"
          style={`z-index: 5; --carousel-interval: ${state.bannerCarouselInterval}ms`}
@@ -189,7 +194,7 @@ const wallpaperPosition = state.isFullscreenMode
     )}
 
     <!-- 壁纸轮播脚本（基于 CSS transition） -->
-    {state.hasMultipleImages && (
+    {!useVanta && state.hasMultipleImages && (
     <script is:inline data-swup-ignore-script>
         (function initBannerCarousel() {
             var container = document.getElementById('banner-images-container');
@@ -469,7 +474,7 @@ const wallpaperPosition = state.isFullscreenMode
     )}
 
     <!-- 单图模式：只实例化当前断点匹配的那一侧 -->
-    {!state.hasMultipleImages && (
+    {!useVanta && !state.hasMultipleImages && (
     <script is:inline data-swup-ignore-script>
         (function initBannerSingle() {
             var container = document.getElementById('banner-images-container');

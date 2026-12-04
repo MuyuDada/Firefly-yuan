@@ -107,6 +107,6 @@
 	if ("requestIdleCallback" in window) {
 		window.requestIdleCallback(start, { timeout: 3000 });
 	} else {
-		window.setTimeout(start, 1500);
+		setTimeout(start, 1500);
 	}
 </script>

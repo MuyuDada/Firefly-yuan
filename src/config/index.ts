@@ -65,11 +65,13 @@ export type {
 	FontDefinition,
 	FontSelectionConfig,
 } from "../types/fontConfig"; // 字体类型定义
+export type { VantaBackgroundConfig, VantaPalette } from "../types/vantaBackground"; // Vanta 动态背景类型
 export { aiSummaryConfig } from "./aiSummaryConfig"; // 文章 AI 摘要展示配置
 export { analyticsConfig } from "./analyticsConfig"; // 统计分析配置
 export { announcementConfig } from "./announcementConfig"; // 公告配置
 // 样式配置
 export { backgroundWallpaper } from "./backgroundWallpaper"; // 背景壁纸配置
+export { vantaBackground } from "./vantaBackground"; // Vanta 动态背景配置（clouds2 云海）
 export { booknavConfig, booknavPageConfig } from "./booknavConfig"; // 书签导航配置
 export { calendarConfig } from "./calendarConfig"; // 站点日历页面配置
 // 功能配置
