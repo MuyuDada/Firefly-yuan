@@ -560,6 +560,7 @@ export const zh_TW: Translation = {
 	[Key.gradientTransition]: "漸變過渡",
 	[Key.sakuraEffect]: "櫻花特效",
 	[Key.bubbleEffect]: "冒泡動畫",
+	[Key.vantaBackground]: "雲海動態背景",
 	[Key.customCursor]: "自訂游標",
 	[Key.clickParticleEffect]: "點擊粒子特效",
 	[Key.fairyDustEffect]: "點擊拖尾特效",

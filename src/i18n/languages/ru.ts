@@ -583,6 +583,7 @@ export const ru: Translation = {
 	[Key.gradientTransition]: "Градиентный переход",
 	[Key.sakuraEffect]: "Эффект сакуры",
 	[Key.bubbleEffect]: "Анимация пузырьков",
+	[Key.vantaBackground]: "Облачный фон",
 	[Key.customCursor]: "Свой курсор",
 	[Key.clickParticleEffect]: "Частицы при клике",
 	[Key.fairyDustEffect]: "Клик и след",

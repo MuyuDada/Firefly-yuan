@@ -60,6 +60,9 @@ export const displaySettingsConfig: DisplaySettingsConfig =
 		// 壁纸液体气泡开关
 		bubblesSwitchable: true,
 
+		// 云海动态背景（Vanta clouds2）开关
+		vantaSwitchable: true,
+
 		// 渐变过渡效果开关
 		gradientSwitchable: true,
 

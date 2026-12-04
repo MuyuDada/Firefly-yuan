@@ -19,7 +19,7 @@ const rgbChannels = (color: string) => {
 		<>
 			<div
 				id="vanta-bg"
-				class="absolute inset-0 z-[1] pointer-events-none"
+				class="absolute inset-0 z-[6] pointer-events-none"
 				style={`--vanta-bg-light: ${hex(cfg.light.backgroundColor)}; --vanta-bg-dark: ${hex(cfg.dark.backgroundColor)};`}
 				data-vanta-config={JSON.stringify(cfg)}
 				aria-hidden="true"
@@ -27,12 +27,31 @@ const rgbChannels = (color: string) => {
 			{cfg.scrim.enable && (
 				<div
 					id="vanta-scrim"
-					class="absolute inset-0 z-[2] pointer-events-none"
+					class="absolute inset-0 z-[7] pointer-events-none"
 					style={`--vanta-scrim-rgb: ${rgbChannels(cfg.scrim.color)}; --vanta-scrim-alpha-base: ${cfg.scrim.opacity}; --vanta-scrim-alpha-short: ${cfg.scrim.shortBannerOpacity}; background-color: rgb(var(--vanta-scrim-rgb) / var(--vanta-scrim-alpha));`}
 					aria-hidden="true"
 				/>
 			)}
 		</>
+	)
+}
+
+{
+	cfg.enable && (
+		<script is:inline>
+			// 访客之前关掉过云海时，在首次绘制前就把这一层藏起来，
+			// 避免先闪一下静态底色再露出壁纸图
+			(function () {
+				try {
+					if (localStorage.getItem("vantaEnabled") === "false") {
+						var bg = document.getElementById("vanta-bg");
+						var scrim = document.getElementById("vanta-scrim");
+						if (bg) bg.style.display = "none";
+						if (scrim) scrim.style.display = "none";
+					}
+				} catch (e) {}
+			})();
+		</script>
 	)
 }
 
@@ -83,6 +102,23 @@ const rgbChannels = (color: string) => {
 
 		const desktopQuery = window.matchMedia("(min-width: 1024px)");
 		const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const scrimEl = document.getElementById("vanta-scrim");
+
+		// 访客在设置面板里的选择优先于配置默认值（localStorage: vantaEnabled）
+		const isUserEnabled = () => {
+			try {
+				const stored = localStorage.getItem("vantaEnabled");
+				return stored === null ? true : stored === "true";
+			} catch {
+				return true;
+			}
+		};
+
+		// 关闭时整层隐藏，露出下面的静态壁纸图
+		const setLayerVisible = (visible: boolean) => {
+			el.style.display = visible ? "" : "none";
+			if (scrimEl) scrimEl.style.display = visible ? "" : "none";
+		};
 
 		let instance: VantaEffect | null = null;
 		let loading = false;
@@ -94,6 +130,7 @@ const rgbChannels = (color: string) => {
 
 		const shouldRun = () => {
 			if (!cfg.enable) return false;
+			if (!isUserEnabled()) return false;
 			if (!cfg.mobile && !desktopQuery.matches) return false;
 			if (cfg.onlyHome && !document.body.classList.contains("is-home")) return false;
 			if (cfg.respectReducedMotion && reducedQuery.matches) return false;
@@ -171,6 +208,12 @@ const rgbChannels = (color: string) => {
 		};
 
 		const refresh = () => {
+			const userOn = isUserEnabled();
+			setLayerVisible(userOn);
+			if (!userOn) {
+				destroy();
+				return;
+			}
 			if (shouldRun()) {
 				if (!instance) void init();
 				return;
@@ -182,9 +225,10 @@ const rgbChannels = (color: string) => {
 		};
 
 		// 首屏让路给内容，空闲后再加载 three 与 vanta
+		setLayerVisible(isUserEnabled());
 		const idle =
 			window.requestIdleCallback || ((cb) => window.setTimeout(cb, 1200));
-		idle(() => void init());
+		idle(() => refresh());
 
 		// 明暗主题切换：颜色只在初始化时读取，需要重建实例
 		new MutationObserver(() => {
@@ -201,6 +245,8 @@ const rgbChannels = (color: string) => {
 
 		// 壁纸模式切换（设置面板里改 banner / fullscreen / none）
 		window.addEventListener("wallpaperModeChange", refresh);
+		// 设置面板里的「云海动态背景」开关
+		window.addEventListener("vantaToggle", refresh);
 		// Swup 切页后 body.is-home 会变，onlyHome 需要重新判定
 		document.addEventListener("astro:page-load", refresh);
 		document.addEventListener("swup:contentReplaced", refresh);

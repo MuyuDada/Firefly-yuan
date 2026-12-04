@@ -33,9 +33,7 @@ const wallpaperPosition = state.isFullscreenMode
 {(state.isWallpaperSwitchable || state.isBannerMode || state.isFullscreenMode || state.isOverlayMode) && (
 <div id="wallpaper-wrapper" class="absolute z-10 w-full overflow-hidden" style="--overlay-opacity: ${backgroundWallpaper.overlay?.opacity ?? 0.8}; --overlay-z-index: ${backgroundWallpaper.overlay?.zIndex ?? -1}; --overlay-blur: ${backgroundWallpaper.overlay?.blur ?? 0}px;">
 <!-- 背景图片显示 -->
-    {useVanta ? (
-    <VantaBackground />
-    ) : state.hasMultipleImages ? (
+    {state.hasMultipleImages ? (
     /* 轮播模式：渲染所有图片为 slide-item */
     <div class:list={["relative h-full w-full bg-(--page-bg)", `effect-${state.bannerCarouselEffect}`]} id="banner-images-container"
          style={`z-index: 5; --carousel-interval: ${state.bannerCarouselInterval}ms`}
@@ -194,7 +192,7 @@ const wallpaperPosition = state.isFullscreenMode
     )}
 
     <!-- 壁纸轮播脚本（基于 CSS transition） -->
-    {!useVanta && state.hasMultipleImages && (
+    {state.hasMultipleImages && (
     <script is:inline data-swup-ignore-script>
         (function initBannerCarousel() {
             var container = document.getElementById('banner-images-container');
@@ -474,7 +472,7 @@ const wallpaperPosition = state.isFullscreenMode
     )}
 
     <!-- 单图模式：只实例化当前断点匹配的那一侧 -->
-    {!useVanta && !state.hasMultipleImages && (
+    {!state.hasMultipleImages && (
     <script is:inline data-swup-ignore-script>
         (function initBannerSingle() {
             var container = document.getElementById('banner-images-container');
@@ -538,6 +536,9 @@ const wallpaperPosition = state.isFullscreenMode
     {backgroundWallpaper.playerEnable && typeof backgroundWallpaper.src === "object" && !Array.isArray(backgroundWallpaper.src) && backgroundWallpaper.src.playerUrl && (
         <BackgroundPlayer playerUrl={backgroundWallpaper.src.playerUrl} playerMode={backgroundWallpaper.common?.playerMode ?? "order"} />
     )}
+
+    <!-- 云海动态背景：压在壁纸图之上、遮罩与横幅文字之下；关闭时自然回落到壁纸图 -->
+    {useVanta && <VantaBackground />}
 
     <div id="banner-dim-container" class="absolute inset-0 z-10 pointer-events-none">
         {state.showBannerDim && <div class="banner-dim-overlay absolute inset-0" style={`background: rgba(0, 0, 0, ${state.dimOpacity})`}></div>}

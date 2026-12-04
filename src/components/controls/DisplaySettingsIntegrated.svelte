@@ -25,6 +25,7 @@ import {
 	getDefaultOverlayCardOpacity,
 	getDefaultOverlayOpacity,
 	getDefaultSakuraEnabled,
+	getDefaultVantaEnabled,
 	getDefaultWavesEnabled,
 	getHue,
 	getStoredBannerCarouselEnabled,
@@ -45,6 +46,7 @@ import {
 	getStoredOverlayCardOpacity,
 	getStoredOverlayOpacity,
 	getStoredSakuraEnabled,
+	getStoredVantaEnabled,
 	getStoredWallpaperMode,
 	getStoredWavesEnabled,
 	NAVBAR_GLASS_DEFAULT_FREQUENCY,
@@ -68,6 +70,7 @@ import {
 	setOverlayBlur,
 	setOverlayCardOpacity,
 	setOverlayOpacity,
+	setVantaEnabled,
 	setSakuraEnabled,
 	setWallpaperMode,
 	setWavesEnabled,
@@ -78,6 +81,7 @@ import {
 	backgroundWallpaper,
 	displaySettingsConfig,
 	siteConfig,
+	vantaBackground,
 	uiThemeConfig,
 } from "@/config";
 import type {
@@ -164,6 +168,8 @@ let sakuraEnabled = $state(true);
 const defaultSakuraEnabled = getDefaultSakuraEnabled();
 let bubbleEnabled = $state(true);
 const defaultBubbleEnabled = getDefaultBubbleEnabled();
+let vantaEnabled = $state(true);
+const defaultVantaEnabled = getDefaultVantaEnabled();
 let cursorEnabled = $state(true);
 const defaultCursorEnabled = getDefaultCursorEnabled();
 let clickParticleEnabled = $state(true);
@@ -317,6 +323,7 @@ const isBannerCarouselSwitchable =
 	displaySettingsConfig.bannerCarouselSwitchable;
 const isSakuraSwitchable = displaySettingsConfig.sakuraSwitchable;
 const isBubblesSwitchable = displaySettingsConfig.bubblesSwitchable;
+const isVantaSwitchable = displaySettingsConfig.vantaSwitchable;
 const isCursorSwitchable = displaySettingsConfig.cursorSwitchable;
 const isClickParticleSwitchable = displaySettingsConfig.clickParticleSwitchable;
 const isFairyDustSwitchable = displaySettingsConfig.fairyDustSwitchable;
@@ -658,6 +665,11 @@ function toggleBubblesEnabled() {
 	setBubbleEnabled(bubbleEnabled);
 }
 
+function toggleVantaEnabled() {
+	vantaEnabled = !vantaEnabled;
+	setVantaEnabled(vantaEnabled);
+}
+
 function toggleCursorEnabled() {
 	cursorEnabled = !cursorEnabled;
 	setCursorEnabled(cursorEnabled);
@@ -716,6 +728,10 @@ function resetEffectsToDefault() {
 	if (isBubblesSwitchable && bubbleEnabled !== defaultBubbleEnabled) {
 		bubbleEnabled = defaultBubbleEnabled;
 		setBubbleEnabled(defaultBubbleEnabled);
+	}
+	if (isVantaSwitchable && vantaEnabled !== defaultVantaEnabled) {
+		vantaEnabled = defaultVantaEnabled;
+		setVantaEnabled(defaultVantaEnabled);
 	}
 }
 
@@ -846,6 +862,9 @@ onMount(() => {
 
 	// 从localStorage读取壁纸气泡状态
 	bubbleEnabled = getStoredBubbleEnabled();
+
+	// 从localStorage读取云海动态背景状态
+	vantaEnabled = getStoredVantaEnabled();
 
 	// 从localStorage读取樱花特效状态
 	sakuraEnabled = getStoredSakuraEnabled();
@@ -1501,6 +1520,24 @@ $effect(() => {
 						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
 							 class:left-0.5={!bubbleEnabled}
 							 class:left-5={bubbleEnabled}></div>
+					</div>
+				</button>
+				{/if}
+				<!-- Cloud Background Switch（云海动态背景，仅当配置里启用该功能时显示） -->
+				{#if isVantaSwitchable && vantaBackground.enable && (wallpaperMode === WALLPAPER_BANNER || (wallpaperMode === WALLPAPER_FULLSCREEN && fullscreenLayout === "classic"))}
+				<button
+					class="w-full btn-regular rounded-md py-2 px-3 flex items-center gap-3 text-left active:scale-95 transition-all relative overflow-hidden"
+					class:bg-(--btn-regular-bg-hover)={vantaEnabled}
+					onclick={toggleVantaEnabled}
+				>
+					<Icon icon="material-symbols:cloud-outline-rounded" class="text-[1.25rem] shrink-0"></Icon>
+					<span class="text-sm flex-1">{i18n(I18nKey.vantaBackground)}</span>
+					<div class="settings-toggle-track w-10 h-5 rounded-full transition-all duration-200 relative"
+						 class:bg-(--primary)={vantaEnabled}
+						 class:bg-(--btn-regular-bg-active)={!vantaEnabled}>
+						<div class="absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all duration-200"
+							 class:left-0.5={!vantaEnabled}
+							 class:left-5={vantaEnabled}></div>
 					</div>
 				</button>
 				{/if}

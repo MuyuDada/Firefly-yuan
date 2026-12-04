@@ -24,6 +24,7 @@ import {
 	inputFireConfig,
 	sakuraConfig,
 	siteConfig,
+	vantaBackground,
 } from "../config";
 import { refreshColorScheme } from "./color-scheme-utils";
 import { isHomePage as checkIsHomePage } from "./layout-utils";
@@ -1064,6 +1065,36 @@ export function setBubbleEnabled(enabled: boolean): void {
 	// 实时启停气泡：BubbleEffect 监听此事件
 	window.dispatchEvent(
 		new CustomEvent("bubbleToggle", { detail: { enabled } }),
+	);
+}
+
+// Vanta 动态背景（云海）
+export function getDefaultVantaEnabled(): boolean {
+	return vantaBackground.enable;
+}
+
+export function getStoredVantaEnabled(): boolean {
+	if (typeof localStorage === "undefined") {
+		return getDefaultVantaEnabled();
+	}
+	const stored = localStorage.getItem("vantaEnabled");
+	if (stored === null) {
+		return getDefaultVantaEnabled();
+	}
+	return stored === "true";
+}
+
+export function setVantaEnabled(enabled: boolean): void {
+	if (
+		typeof localStorage === "undefined" ||
+		typeof localStorage.setItem !== "function"
+	) {
+		return;
+	}
+	localStorage.setItem("vantaEnabled", String(enabled));
+	// 实时启停云海：VantaBackground 监听此事件
+	window.dispatchEvent(
+		new CustomEvent("vantaToggle", { detail: { enabled } }),
 	);
 }
 

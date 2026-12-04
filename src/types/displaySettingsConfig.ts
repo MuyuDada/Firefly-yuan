@@ -61,6 +61,9 @@ export type DisplaySettingsConfig = {
 	// 壁纸液体气泡开关
 	bubblesSwitchable: boolean;
 
+	// 云海动态背景（Vanta）开关
+	vantaSwitchable: boolean;
+
 	// 渐变过渡效果开关
 	gradientSwitchable: boolean;
 

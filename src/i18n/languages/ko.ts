@@ -576,6 +576,7 @@ export const ko: Translation = {
 	[Key.gradientTransition]: "그라디언트 전환",
 	[Key.sakuraEffect]: "벚꽃 효과",
 	[Key.bubbleEffect]: "버블 애니메이션",
+	[Key.vantaBackground]: "구름 배경",
 	[Key.customCursor]: "커스텀 커서",
 	[Key.clickParticleEffect]: "클릭 파티클 효과",
 	[Key.fairyDustEffect]: "클릭 & 트레일",

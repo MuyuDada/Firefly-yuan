@@ -31,6 +31,7 @@ const DISABLED_SETTINGS: DisplaySettingsConfig = {
 	fullscreenLayoutSwitchable: false,
 	wavesSwitchable: false,
 	bubblesSwitchable: false,
+	vantaSwitchable: false,
 	gradientSwitchable: false,
 	bannerTitleSwitchable: false,
 	bannerCarouselSwitchable: false,

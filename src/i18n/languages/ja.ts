@@ -575,6 +575,7 @@ export const ja: Translation = {
 	[Key.gradientTransition]: "グラデーション遷移",
 	[Key.sakuraEffect]: "桜エフェクト",
 	[Key.bubbleEffect]: "バブルアニメーション",
+	[Key.vantaBackground]: "雲海の背景",
 	[Key.customCursor]: "カスタムカーソル",
 	[Key.clickParticleEffect]: "クリックパーティクル",
 	[Key.fairyDustEffect]: "クリック＆トレイル",

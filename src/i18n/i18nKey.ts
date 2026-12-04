@@ -549,6 +549,7 @@ enum I18nKey {
 	gradientTransition = "gradientTransition",
 	sakuraEffect = "sakuraEffect",
 	bubbleEffect = "bubbleEffect",
+	vantaBackground = "vantaBackground",
 	customCursor = "customCursor",
 	clickParticleEffect = "clickParticleEffect",
 	fairyDustEffect = "fairyDustEffect",

@@ -583,6 +583,7 @@ export const en: Translation = {
 	[Key.gradientTransition]: "Gradient Transition",
 	[Key.sakuraEffect]: "Sakura Effect",
 	[Key.bubbleEffect]: "Bubbling Animation",
+	[Key.vantaBackground]: "Cloud Background",
 	[Key.customCursor]: "Custom Cursor",
 	[Key.clickParticleEffect]: "Click Particle Effect",
 	[Key.fairyDustEffect]: "Click & Cursor FX",

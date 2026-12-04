@@ -559,6 +559,7 @@ export const zh_CN: Translation = {
 	[Key.gradientTransition]: "渐变过渡",
 	[Key.sakuraEffect]: "樱花特效",
 	[Key.bubbleEffect]: "冒泡动画",
+	[Key.vantaBackground]: "云海动态背景",
 	[Key.customCursor]: "自定义光标",
 	[Key.clickParticleEffect]: "点击粒子特效",
 	[Key.fairyDustEffect]: "点击拖尾特效",
