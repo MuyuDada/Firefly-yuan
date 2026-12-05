@@ -94,6 +94,28 @@ html[data-cursor-enabled="true"][data-native-cursor="dot"]
 	cursor: pointer;
 }
 
+/* ── 网站主题光标 ────────────────────────────────────────────────────── */
+/* 来自用户提供的 Sakura 光标样式；交互状态、文本和页面各使用对应指针。 */
+body {
+	cursor: url("https://cdn.jsdelivr.net/gh/moezx/cdn@3.1.9/img/Sakura/cursor/normal.cur"), auto;
+}
+
+button {
+	cursor: url("https://cdn.jsdelivr.net/gh/moezx/cdn@3.1.9/img/Sakura/cursor/work.cur"), alias;
+}
+
+p {
+	cursor: url("https://cdn.jsdelivr.net/gh/moezx/cdn@3.1.9/img/Sakura/cursor/texto.cur"), auto;
+}
+
+a {
+	cursor: url("https://cdn.jsdelivr.net/gh/moezx/cdn@3.1.9/img/Sakura/cursor/ayuda.cur"), auto;
+}
+
+a:active {
+	cursor: url("https://cdn.jsdelivr.net/gh/moezx/cdn@3.1.9/img/Sakura/cursor/work.cur"), alias;
+}
+
 /* ── 无障碍与触屏兜底 ───────────────────────────────────────────────── */
 /* 触屏设备没有悬停指针，减少动效偏好者不应被打扰，二者都关闭全部特效。 */
 @media (pointer: coarse), (prefers-reduced-motion: reduce) {
