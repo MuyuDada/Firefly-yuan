@@ -142,6 +142,13 @@ const getDynamicNavBarConfig = (): NavBarConfig => {
 				icon: "fa7-brands:github",
 			},
 			{
+				// 开往（Travellings）友链接力：点击随机跳到联盟内的另一个博客
+				name: "开往",
+				url: "https://www.travellings.cn/go.html",
+				external: true,
+				icon: "material-symbols:train",
+			},
+			{
 				name: "个人主页",
 				url: "https://muyuhome.cc.cd",
 				external: true,
