@@ -33,6 +33,7 @@ import type {
 	ColorStyle,
 	TexturePreset,
 } from "@/types/colorSchemeConfig";
+import { isPresetPaletteTheme } from "@/types/uiThemeConfig";
 
 // ── localStorage key（与 Shirone 保持一致，便于对照调试）──────────────
 export const COLOR_STYLE_KEY = "mc-style";
@@ -439,9 +440,9 @@ function hexToRgbChannels(hex: string): string | null {
  */
 export function applyColorScheme(): void {
 	if (!isBrowser()) return;
-	// 动物岛主题自带整套色板：跳过 M3 配色写入，并清掉可能残留的内联变量，
+	// 自带色板的主题（动物岛 / 新春）跳过 M3 配色写入，并清掉可能残留的内联变量，
 	// 否则 --primary / --card-bg 等会被内联样式盖掉（内联优先级高于样式表）。
-	if (document.documentElement.dataset.uiTheme === "animal-island") {
+	if (isPresetPaletteTheme(document.documentElement.dataset.uiTheme)) {
 		clearColorScheme();
 		return;
 	}

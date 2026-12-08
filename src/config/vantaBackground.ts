@@ -4,14 +4,18 @@ import type { VantaBackgroundConfig } from "@/types/vantaBackground";
 // 预览效果：https://www.vantajs.com/?effect=clouds2
 // 启用后壁纸区域改由 WebGL 实时渲染，静态壁纸图片不再加载
 export const vantaBackground: VantaBackgroundConfig = {
-	// 是否启用
+	// 是否启用（总开关，关掉后连设置面板里的开关都不会显示）
 	enable: true,
+
+	// 访客首次访问时的默认状态：默认关闭，显示静态壁纸；
+	// 想恢复「默认开云海」改成 true，老访客仍以他们自己保存的选择为准
+	defaultEnabled: false,
 
 	// 只在首页启用；设为 false 则全站所有页面都用云海背景
 	onlyHome: false,
 
 	// 移动端是否启用（WebGL 在低端手机上比较耗电，可按需关闭）
-	mobile: true,
+	mobile: false,
 
 	// 尊重系统「减少动态效果」：开启时这类访客只会看到静态底色
 	respectReducedMotion: true,

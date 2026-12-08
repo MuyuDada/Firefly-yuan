@@ -424,7 +424,7 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       // 首帧就落到 <html data-ui-theme>，避免「先原生样式 → 再切换」的闪烁。
       (function applyUiTheme() {
         if (!uiThemeEnabled) return;
-        const KNOWN_UI_THEMES = ["firefly", "animal-island"];
+        const KNOWN_UI_THEMES = ["firefly", "animal-island", "spring-festival"];
         let theme = defaultUiTheme;
         try {
           const saved = localStorage.getItem("ui-theme");
@@ -448,8 +448,8 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       // 签名格式见 src/utils/color-scheme-utils.ts 的 colorSchemeSignature()，改动需同步。
       (function applyCachedColorScheme() {
         if (!schemeEnabled) return;
-        // 动物岛主题自带完整色板：跳过 M3 配色回放，否则内联变量会盖掉主题色
-        if (document.documentElement.dataset.uiTheme === "animal-island") return;
+        // 自带完整色板的主题：跳过 M3 配色回放，否则内联变量会盖掉主题色板
+        if (["animal-island", "spring-festival"].includes(document.documentElement.dataset.uiTheme || "")) return;
         try {
           const raw = localStorage.getItem("mc-scheme-cache");
           if (!raw) return;
@@ -684,6 +684,26 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
     <InputFireEffect />
     <!-- 全屏页面加载动画（猫咪主题）：挂在 Swup containers 之外，切页时不被替换 -->
     <PageLoader />
+
+    <!-- 春节挂灯笼：仅 spring-festival 主题显示，样式见 src/styles/themes/spring-lanterns.css -->
+    <div class="deng-box" aria-hidden="true">
+      <div class="deng">
+        <div class="xian"></div>
+        <div class="deng-a">
+          <div class="deng-b"><div class="deng-t">春节</div></div>
+        </div>
+        <div class="shui shui-a"><div class="shui-c"></div><div class="shui-b"></div></div>
+      </div>
+    </div>
+    <div class="deng-box1" aria-hidden="true">
+      <div class="deng">
+        <div class="xian"></div>
+        <div class="deng-a">
+          <div class="deng-b"><div class="deng-t">快乐</div></div>
+        </div>
+        <div class="shui shui-a"><div class="shui-c"></div><div class="shui-b"></div></div>
+      </div>
+    </div>
   </body>
 </html>
 

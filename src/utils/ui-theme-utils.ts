@@ -13,6 +13,7 @@ export const UI_THEME_STORAGE_KEY = "ui-theme";
 
 export const UI_THEME_OPTIONS: { value: UiThemeName; label: string }[] = [
 	{ value: "animal-island", label: "动物岛" },
+	{ value: "spring-festival", label: "新春" },
 	{ value: "firefly", label: "原生" },
 ];
 
@@ -39,7 +40,7 @@ export function getUiTheme(): UiThemeName {
 /**
  * 切换界面主题并持久化。
  *
- * 切回原生主题时需要重新应用 M3 配色（动物岛主题下该步骤被跳过），
+ * 切回原生主题时需要重新应用 M3 配色（自带色板的主题下该步骤被跳过），
  * 否则会停留在主题色板上。
  */
 export function setUiTheme(theme: UiThemeName): void {
@@ -50,7 +51,7 @@ export function setUiTheme(theme: UiThemeName): void {
 	} catch {
 		// 写不进去也不影响本次生效
 	}
-	// 两种主题切换后都重算一次配色：animal-island 会清掉内联变量，
+	// 两种主题切换后都重算一次配色：自带色板的主题会清掉内联变量，
 	// firefly 会重新写入 M3 映射
 	applyColorScheme();
 }

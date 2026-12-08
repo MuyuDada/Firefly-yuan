@@ -503,14 +503,19 @@ html[data-ui-theme="animal-island"] .navbar-theme-mode-item.current-theme-btn {
 	font-weight: 700;
 }
 
-/* 图标按钮（主题切换 / 音乐 / 设置 / 搜索）：薄荷青 hover */
-html[data-ui-theme="animal-island"] .navbar-island .btn-plain:hover {
-	background: var(--ai-accent-bg) !important;
+/* 导航栏 hover：不要矩形底色，只让文字/图标变色（与春节主题保持一致） */
+html[data-ui-theme="animal-island"] .navbar-island .btn-plain:hover,
+html[data-ui-theme="animal-island"] .navbar-island .btn-plain:active,
+html[data-ui-theme="animal-island"] .navbar-menu-island .navbar-dropdown-content .btn-plain:hover,
+html[data-ui-theme="animal-island"] .navbar-island #theme-mode-panel .navbar-theme-mode-item:hover {
+	background: transparent !important;
+	box-shadow: none !important;
 	color: var(--ai-accent-ink) !important;
 }
 
-html[data-ui-theme="animal-island"] .navbar-island .btn-plain:active {
-	background: color-mix(in oklch, var(--ai-accent) 24%, transparent) !important;
+/* 展开动画的伪元素底色同样关掉，避免 hover 时仍显出一块矩形 */
+html[data-ui-theme="animal-island"] .navbar-island .btn-plain:not(.scale-animation)::before {
+	content: none !important;
 }
 
 /* 搜索框浮起态：实心暖底 + 薄荷青描边（与去玻璃后的导航岛一致，不留半透明） */

@@ -1070,7 +1070,7 @@ export function setBubbleEnabled(enabled: boolean): void {
 
 // Vanta 动态背景（云海）
 export function getDefaultVantaEnabled(): boolean {
-	return vantaBackground.enable;
+	return vantaBackground.enable && vantaBackground.defaultEnabled;
 }
 
 export function getStoredVantaEnabled(): boolean {

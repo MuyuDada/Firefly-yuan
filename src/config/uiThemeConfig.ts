@@ -11,8 +11,9 @@ export const uiThemeConfig: UiThemeConfig = {
 	enable: true,
 
 	// 默认主题
-	// "animal-island" —— 动物岛风格（羊皮纸 / 药丸控件 / 3D 按钮 / 丝带标题）
-	// "firefly"       —— Firefly 原生设计语言
+	// "animal-island"   —— 动物岛风格（羊皮纸 / 药丸控件 / 3D 按钮 / 丝带标题）
+	// "spring-festival" —— 春节风格（宣纸 / 朱红鎏金 / 金线描边 / 灯笼印章）
+	// "firefly"         —— Firefly 原生设计语言
 	default: "firefly",
 
 	// 是否允许访客在设置面板中切换（切换结果存 localStorage）

@@ -114,6 +114,7 @@ import {
 	setUiTheme,
 	UI_THEME_OPTIONS,
 } from "@/utils/ui-theme-utils";
+import { isPresetPaletteTheme } from "@/types/uiThemeConfig";
 
 type OverlaySliderItem = {
 	key: "opacity" | "blur" | "cardOpacity";
@@ -132,7 +133,7 @@ type TabKey = "appearance" | "wallpaper" | "effects";
 
 let hue = $state(getHue());
 const defaultHue = getDefaultHue();
-// 界面主题：整套设计语言（动物岛 / 原生），与色相、明暗模式正交
+// 界面主题：整套设计语言（动物岛 / 新春 / 原生），与色相、明暗模式正交
 let uiTheme = $state(getUiTheme());
 const showUiTheme = isUiThemeSwitchable();
 let wallpaperMode: WALLPAPER_MODE = $state(backgroundWallpaper.mode);
@@ -168,7 +169,7 @@ let sakuraEnabled = $state(true);
 const defaultSakuraEnabled = getDefaultSakuraEnabled();
 let bubbleEnabled = $state(true);
 const defaultBubbleEnabled = getDefaultBubbleEnabled();
-let vantaEnabled = $state(true);
+let vantaEnabled = $state(getDefaultVantaEnabled());
 const defaultVantaEnabled = getDefaultVantaEnabled();
 let cursorEnabled = $state(true);
 const defaultCursorEnabled = getDefaultCursorEnabled();
@@ -1059,7 +1060,7 @@ $effect(() => {
 		{/if}
 
 		<!-- Theme Color Section -->
-		{#if showThemeColor && uiTheme !== "animal-island"}
+		{#if showThemeColor && !isPresetPaletteTheme(uiTheme)}
 		<div class="">
 			<div class="section-title">
 				{i18n(I18nKey.themeColor)}
@@ -1181,7 +1182,7 @@ $effect(() => {
 		{/if}
 
 		<!-- Color Scheme Section: Color Style + Color Spec -->
-		{#if hasColorSchemeSettings && uiTheme !== "animal-island"}
+		{#if hasColorSchemeSettings && !isPresetPaletteTheme(uiTheme)}
 		<div>
 			<div class="section-title">
 				{i18n(I18nKey.colorStyle)}

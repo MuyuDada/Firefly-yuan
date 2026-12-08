@@ -20,9 +20,10 @@ const rgbChannels = (color: string) => {
 			<div
 				id="vanta-bg"
 				class="absolute inset-0 z-[6] pointer-events-none"
-				style={`--vanta-bg-light: ${hex(cfg.light.backgroundColor)}; --vanta-bg-dark: ${hex(cfg.dark.backgroundColor)};`}
-				data-vanta-config={JSON.stringify(cfg)}
-				aria-hidden="true"
+			style={`--vanta-bg-light: ${hex(cfg.light.backgroundColor)}; --vanta-bg-dark: ${hex(cfg.dark.backgroundColor)};`}
+			data-vanta-config={JSON.stringify(cfg)}
+			data-vanta-default-enabled={String(cfg.defaultEnabled)}
+			aria-hidden="true"
 			/>
 			{cfg.scrim.enable && (
 				<div
@@ -39,12 +40,14 @@ const rgbChannels = (color: string) => {
 {
 	cfg.enable && (
 		<script is:inline>
-			// 访客之前关掉过云海时，在首次绘制前就把这一层藏起来，
-			// 避免先闪一下静态底色再露出壁纸图
+			// 默认关闭或访客之前关掉过云海时，在首次绘制前就把这一层藏起来，
+			// 避免先闪一下静态底色再露出壁纸图（localStorage 中的选择优先）
 			(function () {
+				var bg = document.getElementById("vanta-bg");
+				var defaultEnabled = bg ? bg.dataset.vantaDefaultEnabled === "true" : false;
 				try {
-					if (localStorage.getItem("vantaEnabled") === "false") {
-						var bg = document.getElementById("vanta-bg");
+					var stored = localStorage.getItem("vantaEnabled");
+					if (stored === "false" || (stored === null && !defaultEnabled)) {
 						var scrim = document.getElementById("vanta-scrim");
 						if (bg) bg.style.display = "none";
 						if (scrim) scrim.style.display = "none";
@@ -108,9 +111,9 @@ const rgbChannels = (color: string) => {
 		const isUserEnabled = () => {
 			try {
 				const stored = localStorage.getItem("vantaEnabled");
-				return stored === null ? true : stored === "true";
+				return stored === null ? cfg.defaultEnabled : stored === "true";
 			} catch {
-				return true;
+				return cfg.defaultEnabled;
 			}
 		};
 

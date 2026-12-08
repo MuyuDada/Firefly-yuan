@@ -11,6 +11,9 @@
 @import './categories.css';
 @import './layout-base.css';
 @import './themes/animal-island.css';
+@import './themes/spring-festival.css';
+@import './themes/spring-lanterns.css';
+@import './themes/no-glass.css';
 @import './animal-sidebar.css';
 
 @plugin '@tailwindcss/typography';

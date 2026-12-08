@@ -10,8 +10,10 @@ export type VantaPalette = {
 };
 
 export type VantaBackgroundConfig = {
-	// 是否启用动态背景（启用后壁纸区域不再加载静态图片）
+	// 是否启用动态背景能力（总开关：false 时整层不渲染，设置面板也不显示开关）
 	enable: boolean;
+	// 访客首次访问时的默认开关状态（localStorage 中有记录时以访客选择为准）
+	defaultEnabled: boolean;
 	// 仅在首页启用，其余页面沿用静态壁纸图片
 	onlyHome: boolean;
 	// 是否在移动端启用（关闭后移动端回退为纯色）

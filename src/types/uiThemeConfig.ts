@@ -15,7 +15,23 @@ export type UiThemeName =
 	/** Firefly 原生设计语言（默认骨架） */
 	| "firefly"
 	/** 动物岛风格：羊皮纸卡片、药丸控件、3D 游戏按钮、丝带标题 */
-	| "animal-island";
+	| "animal-island"
+	/** 春节风格：宣纸卡片、朱红鎏金、金线描边、灯笼与印章点缀 */
+	| "spring-festival";
+
+/**
+ * 自带完整色板的主题：这些主题不参与 M3 配色计算与主题色相（--hue）调整，
+ * 否则内联变量会盖掉主题色板。新增此类主题时记得同步这里。
+ */
+export const PRESET_PALETTE_THEMES: readonly UiThemeName[] = [
+	"animal-island",
+	"spring-festival",
+];
+
+/** 当前界面主题是否使用自带色板（跳过 M3 配色 / 色相设置） */
+export function isPresetPaletteTheme(theme: string | undefined): boolean {
+	return theme !== undefined && (PRESET_PALETTE_THEMES as string[]).includes(theme);
+}
 
 export type UiThemeConfig = {
 	/** 总开关：关闭后不加载任何主题样式，站点保持 Firefly 原生观感 */
