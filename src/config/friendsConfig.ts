@@ -333,7 +333,6 @@ export const friendsConfig: FriendLink[] = [
 		tags: ["Blog"],
 		weight: 0,
 		enabled: true,
-		recommended: true,
 	},
 	{
 		title: "左沐の手册",
