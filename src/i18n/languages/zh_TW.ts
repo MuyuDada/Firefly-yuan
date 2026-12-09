@@ -762,4 +762,5 @@ export const zh_TW: Translation = {
 	[Key.texturePresetTopography]: "等高線",
 	[Key.texturePresetGeometric]: "幾何",
 	[Key.texturePresetSakura]: "櫻花",
+	[Key.texturePresetFu]: "福字底紋",
 };

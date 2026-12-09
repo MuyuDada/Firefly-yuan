@@ -472,7 +472,14 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
       (function applyInitialTexture() {
         if (!textureEnabled) return;
         try {
-          const preset = localStorage.getItem("texture-preset") || defaultTexturePreset;
+          let preset = localStorage.getItem("texture-preset") || defaultTexturePreset;
+          // 福字纹样只属于春节主题，其他主题下退回「无」
+          if (
+            preset === "fu" &&
+            document.documentElement.dataset.uiTheme !== "spring-festival"
+          ) {
+            preset = "none";
+          }
           document.documentElement.dataset.texturePreset = preset;
           const opacity = Number.parseFloat(
             localStorage.getItem("texture-opacity") || "",

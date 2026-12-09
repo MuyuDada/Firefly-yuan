@@ -94,7 +94,22 @@ export const TEXTURE_PRESET_ORDER: TexturePreset[] = [
 	"topography",
 	"geometric",
 	"sakura",
+	"fu",
 ];
+
+/** 只在春节主题下可用的纹理预设 */
+export const SPRING_FESTIVAL_TEXTURE_PRESETS: readonly TexturePreset[] = ["fu"];
+
+/** 当前主题下可选的纹理预设（福字纹样只在春节主题出现） */
+export function getAvailableTexturePresets(
+	uiTheme: string | undefined,
+): TexturePreset[] {
+	const allowSpring = uiTheme === "spring-festival";
+	return TEXTURE_PRESET_ORDER.filter(
+		(preset) =>
+			allowSpring || !SPRING_FESTIVAL_TEXTURE_PRESETS.includes(preset),
+	);
+}
 
 // M3 角色 → CSS 变量名映射，与 Shirone 的 rt 映射表 1:1 对齐（51 项）
 const ROLE_TO_VAR: Record<string, string> = {
@@ -576,7 +591,14 @@ export function refreshColorScheme(): void {
 export function applyTexture(): void {
 	if (!isBrowser()) return;
 	const root = document.documentElement;
-	const preset = textureConfig?.enable === false ? "none" : getTexturePreset();
+	let preset = textureConfig?.enable === false ? "none" : getTexturePreset();
+	// 福字纹样只属于春节主题：切到其他主题时退回「无」，避免残留不合时宜的纹样
+	if (
+		SPRING_FESTIVAL_TEXTURE_PRESETS.includes(preset) &&
+		root.dataset.uiTheme !== "spring-festival"
+	) {
+		preset = "none";
+	}
 	root.dataset.texturePreset = preset;
 	root.style.setProperty("--texture-opacity", String(getTextureOpacity()));
 }

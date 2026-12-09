@@ -7,7 +7,7 @@
 
 import type { UiThemeName } from "../types/uiThemeConfig";
 import { uiThemeConfig } from "../config/uiThemeConfig";
-import { applyColorScheme } from "./color-scheme-utils";
+import { applyColorScheme, applyTexture } from "./color-scheme-utils";
 
 export const UI_THEME_STORAGE_KEY = "ui-theme";
 
@@ -54,6 +54,8 @@ export function setUiTheme(theme: UiThemeName): void {
 	// 两种主题切换后都重算一次配色：自带色板的主题会清掉内联变量，
 	// firefly 会重新写入 M3 映射
 	applyColorScheme();
+	// 福字纹样只在春节主题可选：切走后自动退回「无」
+	applyTexture();
 }
 
 /** 是否允许访客切换（配置 switchable 为 false 时固定默认主题） */

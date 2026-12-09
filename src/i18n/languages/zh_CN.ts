@@ -761,4 +761,5 @@ export const zh_CN: Translation = {
 	[Key.texturePresetTopography]: "等高线",
 	[Key.texturePresetGeometric]: "几何",
 	[Key.texturePresetSakura]: "樱花",
+	[Key.texturePresetFu]: "福字底纹",
 };

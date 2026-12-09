@@ -789,4 +789,5 @@ export const en: Translation = {
 	[Key.texturePresetTopography]: "Topography",
 	[Key.texturePresetGeometric]: "Geometric",
 	[Key.texturePresetSakura]: "Sakura",
+	[Key.texturePresetFu]: "Fu Pattern",
 };

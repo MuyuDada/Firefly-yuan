@@ -598,6 +598,7 @@ enum I18nKey {
 	texturePresetTopography = "texturePresetTopography",
 	texturePresetGeometric = "texturePresetGeometric",
 	texturePresetSakura = "texturePresetSakura",
+	texturePresetFu = "texturePresetFu",
 
 	// 文章布局
 	postListLayout = "postListLayout",

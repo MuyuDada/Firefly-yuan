@@ -789,4 +789,5 @@ export const ru: Translation = {
 	[Key.texturePresetTopography]: "Топография",
 	[Key.texturePresetGeometric]: "Геометрия",
 	[Key.texturePresetSakura]: "Сакура",
+	[Key.texturePresetFu]: "Узор «фу»",
 };

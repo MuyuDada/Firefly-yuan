@@ -106,7 +106,7 @@ import {
 	setColorStyle,
 	setTextureOpacity,
 	setTexturePreset,
-	TEXTURE_PRESET_ORDER,
+	getAvailableTexturePresets,
 } from "@/utils/color-scheme-utils";
 import {
 	getUiTheme,
@@ -276,6 +276,7 @@ const texturePresetLabelKey: Record<TexturePreset, I18nKey> = {
 	topography: I18nKey.texturePresetTopography,
 	geometric: I18nKey.texturePresetGeometric,
 	sakura: I18nKey.texturePresetSakura,
+	fu: I18nKey.texturePresetFu,
 };
 
 /** Background Texture → 图标（已加入本地离线白名单 src/constants/icons-data.json） */
@@ -286,6 +287,7 @@ const texturePresetIcons: Record<TexturePreset, string> = {
 	topography: "material-symbols:waves-rounded",
 	geometric: "material-symbols:category-outline-rounded",
 	sakura: "material-symbols:local-florist-outline-rounded",
+	fu: "material-symbols:diamond",
 };
 
 function resetColorScheme() {
@@ -867,6 +869,7 @@ onMount(() => {
 	// 从localStorage读取云海动态背景状态
 	vantaEnabled = getStoredVantaEnabled();
 
+
 	// 从localStorage读取樱花特效状态
 	sakuraEnabled = getStoredSakuraEnabled();
 
@@ -1058,6 +1061,7 @@ $effect(() => {
 			</div>
 		</div>
 		{/if}
+
 
 		<!-- Theme Color Section -->
 		{#if showThemeColor && !isPresetPaletteTheme(uiTheme)}
@@ -1265,7 +1269,7 @@ $effect(() => {
 				</button>
 			</div>
 			<div class="grid grid-cols-3 gap-1.5" role="radiogroup" aria-label={i18n(I18nKey.backgroundTexture)}>
-				{#each TEXTURE_PRESET_ORDER as preset (preset)}
+				{#each getAvailableTexturePresets(uiTheme) as preset (preset)}
 					<button
 						role="radio"
 						aria-checked={texturePreset === preset}

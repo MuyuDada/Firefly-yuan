@@ -781,4 +781,5 @@ export const ja: Translation = {
 	[Key.texturePresetTopography]: "等高線",
 	[Key.texturePresetGeometric]: "ジオメトリック",
 	[Key.texturePresetSakura]: "桜",
+	[Key.texturePresetFu]: "福柄",
 };

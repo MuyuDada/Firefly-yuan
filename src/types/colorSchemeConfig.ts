@@ -47,7 +47,9 @@ export type TexturePreset =
 	| "cyber-dots"
 	| "topography"
 	| "geometric"
-	| "sakura";
+	| "sakura"
+	/** 春节主题专属：倒福 + 菱形描边，四种书体交替 */
+	| "fu";
 
 export type TextureConfig = {
 	// 是否启用 Background Texture 设置

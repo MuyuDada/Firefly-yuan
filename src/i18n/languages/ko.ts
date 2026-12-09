@@ -781,4 +781,5 @@ export const ko: Translation = {
 	[Key.texturePresetTopography]: "등고선",
 	[Key.texturePresetGeometric]: "기하학",
 	[Key.texturePresetSakura]: "벚꽃",
+	[Key.texturePresetFu]: "복자 문양",
 };
