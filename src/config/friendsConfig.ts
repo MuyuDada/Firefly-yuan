@@ -344,6 +344,15 @@ export const friendsConfig: FriendLink[] = [
 		enabled: true,
 		recommended: true,
 	},
+	{
+		title: "春秋页",
+		imgurl: "https://355322.xyz/assets/images/logo/AChan-light.svg",
+		desc: "以春秋笔，记人间事",
+		siteurl: "https://355322.xyz/",
+		tags: ["Blog"],
+		weight: 0,
+		enabled: true,
+	},
 	// {
 	// 	title: "Firefly Docs",
 	// 	imgurl: "https://docs-firefly.cuteleaf.cn/logo.png",
