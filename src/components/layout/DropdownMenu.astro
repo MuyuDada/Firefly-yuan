@@ -38,6 +38,7 @@ const hasChildren = processedLink.children && processedLink.children.length > 0;
 		</button>
 		<div class="dropdown-menu" data-dropdown-menu>
 			<DropdownPanel class="dropdown-content navbar-dropdown-content">
+				<span class="dropdown-glass" aria-hidden="true"></span>
 				<span class="navbar-dropdown-highlight" aria-hidden="true"></span>
 				{processedLink.children?.map((child, index) => (
 					<DropdownItem

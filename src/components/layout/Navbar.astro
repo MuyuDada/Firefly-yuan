@@ -49,14 +49,13 @@ const navbarBlur =
 		? (backgroundWallpaper.banner?.navbar?.blur ?? 20)
 		: 0;
 
-// 液态玻璃折射滤镜开关：只有存在毛玻璃面（blur > 0）时才扭曲背景，
-// overlay 模式的毛玻璃由 main.css 强制提供，始终开启；none 纯色模式无玻璃
+// 液态玻璃开关：只要当前壁纸 / 透明模式存在玻璃面就开启（与模糊度解耦），
+// 模糊度滑块只控制霜化模糊；模糊度调到 0 时仍保留液态折射。
+// overlay 模式的毛玻璃由 main.css 强制提供；none 纯色模式 / banner 的 transparentMode=none 无玻璃
 const navbarGlassOn =
 	backgroundWallpaper.mode === "banner"
-		? navbarBlur > 0 && navbarTransparentMode !== "none"
-		: backgroundWallpaper.mode === "fullscreen"
-			? (backgroundWallpaper.fullscreen?.navbar?.blur ?? 20) > 0
-			: backgroundWallpaper.mode !== "none";
+		? navbarTransparentMode !== "none"
+		: backgroundWallpaper.mode !== "none";
 
 // 获取导航栏标题，如果没有设置则使用 siteConfig.title
 const navbarTitle = siteConfig.navbar.title || siteConfig.title;
@@ -205,8 +204,8 @@ const logoVariants = await Promise.all(
         navbar.style.setProperty("--navbar-glass-blur", `${blur}px`);
         // 镜像到 :root：卡片等导航栏外的玻璃面读同一个模糊度（全站玻璃统一）
         document.documentElement.style.setProperty("--navbar-glass-blur", `${blur}px`);
-        // 同步玻璃面开关：blur 是否大于 0
-        const glassOn = blur > 0;
+        // 同步玻璃面开关：只看当前模式是否存在玻璃面（与模糊度解耦，blur=0 时仍保留液态折射）
+        const glassOn = wm !== "none" && !(wm === "banner" && mode === "none");
         navbar.setAttribute("data-glass", glassOn ? "on" : "off");
         // SVG 滤镜参数同步（无法被 CSS 变量驱动）+ 折射总开关（挂 :root，面板/首页图标共用）
         // 默认值与 SVG 标记及 setting-utils 常量保持一致（对齐 Liquid Glass 参考）
@@ -234,6 +233,7 @@ const logoVariants = await Promise.all(
     ]}>
     <div class="mx-auto h-full w-full max-w-(--page-width) grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
         <div class="navbar-island navbar-island--glass flex items-center px-1.5 col-start-1">
+            <span class="navbar-island-plate" aria-hidden="true"></span>
             <span class="navbar-side-highlight" aria-hidden="true"></span>
             <a href={url('/')} class="btn-plain scale-animation rounded-full h-10 px-3 font-bold active:scale-95">
                 <div class:list={[
@@ -271,12 +271,14 @@ const logoVariants = await Promise.all(
                 ? "justify-self-center"
                 : "justify-self-start pl-2"
         ]}>
+            <span class="navbar-island-plate" aria-hidden="true"></span>
             <span class="navbar-menu-highlight" aria-hidden="true"></span>
             {links.map((l) => {
                 return <DropdownMenu link={l} />;
             })}
         </div>
         <div class="navbar-island navbar-island--glass flex col-start-3 justify-self-end items-center px-1.5">
+                <span class="navbar-island-plate" aria-hidden="true"></span>
                 <span class="navbar-side-highlight" aria-hidden="true"></span>
                 <!--<SearchPanel client:load>-->
                 <Search
@@ -426,6 +428,15 @@ function loadButtonScript() {
 
 loadButtonScript();
 
+/** 指示药丸切换目标时触发一次果冻回弹动画（见 navbar.css 的 navbar-highlight-jelly） */
+function pulseNavbarHighlight(element: HTMLElement) {
+    element.classList.remove("is-jelly");
+    // 强制回流，保证连续切换时动画能重新开始
+    void element.offsetWidth;
+    element.classList.add("is-jelly");
+    element.addEventListener("animationend", () => element.classList.remove("is-jelly"), { once: true });
+}
+
 function initNavbarMenuHighlight() {
     const menuElement = document.querySelector<HTMLElement>(".navbar-menu-island");
     if (!menuElement) return;
@@ -436,6 +447,7 @@ function initNavbarMenuHighlight() {
 
     let activeTarget: HTMLElement | null = null;
     let hoveredTarget: HTMLElement | null = null;
+    let lastTarget: HTMLElement | null = null;
     let initialized = false;
 
     function normalizePath(path: string) {
@@ -451,6 +463,7 @@ function initNavbarMenuHighlight() {
     function moveHighlight(target: HTMLElement | null) {
         if (!target?.isConnected) {
             highlight.style.opacity = "0";
+            lastTarget = null;
             return;
         }
 
@@ -461,9 +474,14 @@ function initNavbarMenuHighlight() {
         highlight.style.height = `${targetRect.height}px`;
         highlight.style.opacity = "1";
 
+        const changed = target !== lastTarget;
+        lastTarget = target;
+
         if (!initialized) {
             initialized = true;
             requestAnimationFrame(() => highlight.dataset.ready = "true");
+        } else if (changed) {
+            pulseNavbarHighlight(highlight);
         }
     }
 
@@ -548,11 +566,13 @@ function initNavbarSideHighlights() {
         targets.forEach((target) => target.classList.add("navbar-side-highlight-target"));
 
         let hoveredTarget: HTMLElement | null = null;
+        let lastTarget: HTMLElement | null = null;
         let initialized = false;
 
         function moveHighlight(target: HTMLElement | null) {
             if (!target?.isConnected || target.getClientRects().length === 0) {
                 highlight.style.opacity = "0";
+                lastTarget = null;
                 return;
             }
 
@@ -563,9 +583,14 @@ function initNavbarSideHighlights() {
             highlight.style.height = `${targetRect.height}px`;
             highlight.style.opacity = "1";
 
+            const changed = target !== lastTarget;
+            lastTarget = target;
+
             if (!initialized) {
                 initialized = true;
                 requestAnimationFrame(() => highlight.dataset.ready = "true");
+            } else if (changed) {
+                pulseNavbarHighlight(highlight);
             }
         }
 
@@ -605,6 +630,42 @@ function initNavbarSideHighlights() {
 }
 
 initNavbarSideHighlights();
+
+// 下拉菜单液态展开的起点：以触发器中心作为面板鼓胀的原点
+function initNavbarDropdownOrigins() {
+    const menuIsland = document.querySelector<HTMLElement>(".navbar-menu-island");
+    if (!menuIsland) return;
+
+    const updateOrigin = (container: HTMLElement) => {
+        const trigger = container.querySelector<HTMLElement>(":scope > .dropdown-trigger, :scope > .btn-plain");
+        if (!trigger) return;
+        const originX = trigger.offsetLeft + trigger.offsetWidth / 2;
+        container.style.setProperty("--dd-origin-x", `${originX}px`);
+    };
+
+    const updateAll = () => {
+        menuIsland.querySelectorAll<HTMLElement>(".dropdown-container").forEach((container) => {
+            if (container.querySelector(".dropdown-menu")) updateOrigin(container);
+        });
+    };
+
+    if (menuIsland.dataset.ddOriginBound !== "true") {
+        menuIsland.dataset.ddOriginBound = "true";
+        const onEnter = (event: Event) => {
+            if (!(event.target instanceof Element)) return;
+            const container = event.target.closest<HTMLElement>(".dropdown-container");
+            if (container && container.querySelector(".dropdown-menu")) updateOrigin(container);
+        };
+        menuIsland.addEventListener("pointerenter", onEnter, true);
+        menuIsland.addEventListener("focusin", onEnter, true);
+        window.addEventListener("resize", updateAll);
+    }
+    updateAll();
+}
+
+initNavbarDropdownOrigins();
+document.addEventListener("astro:page-load", initNavbarDropdownOrigins);
+document.fonts?.ready.then(initNavbarDropdownOrigins);
 
 // 为semifull模式添加滚动检测逻辑
 function initSemifullScrollDetection() {

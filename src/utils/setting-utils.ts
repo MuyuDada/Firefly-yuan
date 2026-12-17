@@ -459,7 +459,10 @@ export function updateNavbarTransparency(mode: WALLPAPER_MODE): void {
 		`${effectiveBlur}px`,
 	);
 	// 同步玻璃面开关与折射总开关（Swup 切页 / 模式切换后保持一致）
-	const glassOn = effectiveBlur > 0;
+	// 玻璃面是否存在只取决于模式，与模糊度无关：blur=0 只是去掉霜化模糊，仍保留液态折射
+	const glassOn =
+		mode !== WALLPAPER_NONE &&
+		!(mode === WALLPAPER_BANNER && transparentMode === "none");
 	navbar.setAttribute("data-glass", glassOn ? "on" : "off");
 	applyNavbarGlassDistortionFlag(glassOn);
 	// 面板毛玻璃跟随用户覆盖（仅存在覆盖时，避免覆盖 Layout SSR 注入的配置默认值）
@@ -762,19 +765,25 @@ export function getStoredNavbarGlassFrequency(): number {
 	return clampNumber(parsed, NAVBAR_GLASS_MIN_FREQUENCY, NAVBAR_GLASS_MAX_FREQUENCY);
 }
 
-/** 判断当前壁纸/透明模式下是否存在玻璃面（blur > 0 才有可模糊的对象） */
-function navbarGlassSurfaceOn(blur: number): boolean {
+/** 判断当前壁纸/透明模式下是否存在玻璃面（与模糊度无关：blur=0 仍保留液态折射） */
+function navbarGlassSurfaceOn(): boolean {
 	if (typeof document === "undefined") {
 		return false;
 	}
-	if (document.documentElement.getAttribute("data-wallpaper-mode") === "none") {
+	const mode = document.documentElement.getAttribute("data-wallpaper-mode");
+	if (mode === "none") {
 		return false;
 	}
 	const navbar = document.getElementById("navbar");
-	if (navbar?.getAttribute("data-transparent-mode") === "none") {
+	// banner 的 transparentMode=none 不渲染玻璃；overlay 的 data-transparent-mode 同样是 "none"，
+	// 但它是全屏透明壁纸模式，毛玻璃由 main.css 强制提供
+	if (
+		mode === WALLPAPER_BANNER &&
+		navbar?.getAttribute("data-transparent-mode") === "none"
+	) {
 		return false;
 	}
-	return blur > 0;
+	return true;
 }
 
 /** data-glass-distortion 挂在 :root 上，导航栏/面板/首页图标共用同一开关 */
@@ -803,7 +812,7 @@ export function applyNavbarGlassBlurToDocument(blur: number): void {
 		"--navbar-panel-blur",
 		`${Math.max(safeBlur, 2)}px`,
 	);
-	const glassOn = navbarGlassSurfaceOn(safeBlur);
+	const glassOn = navbarGlassSurfaceOn();
 	navbar?.setAttribute("data-glass", glassOn ? "on" : "off");
 	applyNavbarGlassDistortionFlag(glassOn);
 }

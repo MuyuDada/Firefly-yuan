@@ -71,10 +71,67 @@
 }
 
 /* 折射层（参考 lucasromerodb 的 Liquid Glass）：
-   data-glass="on"（有毛玻璃面）且 html[data-glass-distortion="on"]（折射强度 > 0）时启用。
+   data-glass="on"（当前模式有玻璃面）且 html[data-glass-distortion="on"]（折射强度 > 0）时启用，
+   与模糊度解耦：模糊度调到 0 时仍保留液态折射。
    Safari 不支持用元素滤镜扭曲 backdrop 结果，安全退化成普通毛玻璃。 */
 html[data-glass-distortion="on"] #navbar[data-glass="on"] .navbar-island::before {
     filter: url(#navbar-glass-distortion);
+}
+
+/* 原生主题：玻璃的底色 / 描边 / 投影放在独立玻璃板（.navbar-island-plate）上，
+   ::before 仍只负责 backdrop 模糊 + 折射滤镜。悬停 / 按下时玻璃板与 ::before 一起
+   膨胀并沿过冲曲线回弹，文字内容与下拉面板保持原尺寸不被缩放。
+   其他界面主题不渲染玻璃板，仍走各自的 .navbar-island 样式。 */
+.navbar-island-plate {
+    display: none;
+}
+
+html[data-ui-theme="firefly"] .navbar-island,
+html:not([data-ui-theme]) .navbar-island {
+    background: transparent;
+    box-shadow: none;
+    isolation: isolate;
+}
+
+html[data-ui-theme="firefly"] .navbar-island-plate,
+html:not([data-ui-theme]) .navbar-island-plate {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border-radius: 9999px;
+    pointer-events: none;
+    background: var(--navbar-island-bg, color-mix(in oklch, var(--card-bg) 26%, transparent));
+    box-shadow:
+        inset 0 0 0 1.5px var(--navbar-island-ring, rgba(255, 255, 255, 0.4)),
+        0 2px 8px rgba(0, 0, 0, 0.22);
+    transform-origin: center;
+    transition:
+        background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        scale 0.46s cubic-bezier(0.22, 1.9, 0.36, 1);
+}
+
+html[data-ui-theme="firefly"] .navbar-island::before,
+html:not([data-ui-theme]) .navbar-island::before {
+    transform-origin: center;
+    transition: scale 0.46s cubic-bezier(0.22, 1.9, 0.36, 1);
+}
+
+@media (hover: hover) {
+    html[data-ui-theme="firefly"] .navbar-island:hover > .navbar-island-plate,
+    html[data-ui-theme="firefly"] .navbar-island:hover::before,
+    html:not([data-ui-theme]) .navbar-island:hover > .navbar-island-plate,
+    html:not([data-ui-theme]) .navbar-island:hover::before {
+        scale: 1.07;
+    }
+}
+
+html[data-ui-theme="firefly"] .navbar-island:active > .navbar-island-plate,
+html[data-ui-theme="firefly"] .navbar-island:active::before,
+html:not([data-ui-theme]) .navbar-island:active > .navbar-island-plate,
+html:not([data-ui-theme]) .navbar-island:active::before {
+    scale: 1.11;
 }
 
 /* 导航岛的 hover 底色由各岛处理，避免与按钮自身的伪元素底色叠加。 */
@@ -89,6 +146,59 @@ html[data-glass-distortion="on"] #navbar[data-glass="on"] .navbar-island::before
 
 .navbar-island .btn-plain:active {
     background: color-mix(in oklch, var(--card-bg) 52%, transparent);
+}
+
+/* Q弹手感（参考 rainzt.cn 导航栏）：
+   btn-plain 原本只过渡颜色，active:scale 是硬切。这里把 scale / translate 接到
+   回弹曲线上：品牌胶囊悬停上浮 1px，按钮悬停微鼓、按下压扁，松手沿回弹曲线过冲复位。 */
+.navbar-island .btn-plain {
+    transition:
+        color 0.18s ease,
+        background-color 0.22s ease,
+        box-shadow 0.22s ease,
+        scale 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* 菜单项：悬停微鼓，按下轻压（对应 rainzt 的 .nav-link:active scale(.97)） */
+.navbar-menu-island .dropdown-container > .btn-plain:hover {
+    scale: 1.03;
+}
+
+.navbar-menu-island .dropdown-container > .btn-plain:active {
+    scale: 0.96;
+}
+
+/* 工具岛按钮：悬停微鼓，按下压扁（对应 rainzt 的 tools 按钮 active scale(.94)） */
+:is(
+    .navbar-island > button.btn-plain,
+    .navbar-island #scheme-switch,
+    .navbar-island #search-switch
+):hover {
+    scale: 1.05;
+}
+
+:is(
+    .navbar-island > button.btn-plain,
+    .navbar-island #scheme-switch,
+    .navbar-island #search-switch
+):active {
+    scale: 0.93;
+}
+
+/* 主题切换图标悬停旋转 30°（参考 rainzt 的 #scheme-switch svg 弹簧旋转） */
+.navbar-island #scheme-switch svg {
+    transition: transform 0.42s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+.navbar-island #scheme-switch:hover svg {
+    transform: rotate(30deg);
+}
+
+/* 下拉箭头翻转同样带回弹过冲 */
+.navbar-menu-island .dropdown-arrow {
+    transition:
+        rotate 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .navbar-menu-island {
@@ -113,10 +223,35 @@ html[data-glass-distortion="on"] #navbar[data-glass="on"] .navbar-island::before
 .navbar-menu-highlight[data-ready="true"],
 .navbar-side-highlight[data-ready="true"] {
     transition:
-        transform 560ms cubic-bezier(0.2, 1.45, 0.45, 1),
-        width 420ms cubic-bezier(0.2, 1.45, 0.45, 1),
-        height 420ms cubic-bezier(0.2, 1.45, 0.45, 1),
+        transform 480ms cubic-bezier(0.22, 1.35, 0.36, 1),
+        width 400ms cubic-bezier(0.22, 1.45, 0.36, 1),
+        height 400ms cubic-bezier(0.22, 1.45, 0.36, 1),
         opacity 140ms ease;
+}
+
+/* 药丸指示器换目标时做一次果冻挤压拉伸，与位移过冲叠加出 Q 弹感（由 JS 切换 .is-jelly） */
+@keyframes navbar-highlight-jelly {
+    0% {
+        scale: 1 1;
+    }
+    28% {
+        scale: 1.08 0.88;
+    }
+    52% {
+        scale: 0.96 1.07;
+    }
+    74% {
+        scale: 1.025 0.98;
+    }
+    100% {
+        scale: 1 1;
+    }
+}
+
+.navbar-menu-highlight.is-jelly,
+.navbar-side-highlight.is-jelly,
+.navbar-dropdown-highlight.is-jelly {
+    animation: navbar-highlight-jelly 560ms cubic-bezier(0.25, 0.8, 0.3, 1);
 }
 
 .navbar-menu-island > .dropdown-container {
@@ -156,9 +291,9 @@ html[data-glass-distortion="on"] #navbar[data-glass="on"] .navbar-island::before
 .navbar-menu-island .navbar-dropdown-highlight[data-ready="true"],
 #theme-mode-panel .navbar-dropdown-highlight[data-ready="true"] {
     transition:
-        transform 560ms cubic-bezier(0.2, 1.45, 0.45, 1),
-        width 420ms cubic-bezier(0.2, 1.45, 0.45, 1),
-        height 420ms cubic-bezier(0.2, 1.45, 0.45, 1),
+        transform 480ms cubic-bezier(0.22, 1.35, 0.36, 1),
+        width 400ms cubic-bezier(0.22, 1.45, 0.36, 1),
+        height 400ms cubic-bezier(0.22, 1.45, 0.36, 1),
         opacity 140ms ease;
 }
 
@@ -211,6 +346,57 @@ html[data-glass-distortion="on"] #navbar[data-glass="on"] .navbar-island::before
     .navbar-dropdown-highlight[data-ready="true"] {
         transition: none;
     }
+    .navbar-menu-highlight.is-jelly,
+    .navbar-side-highlight.is-jelly,
+    .navbar-dropdown-highlight.is-jelly {
+        animation: none;
+    }
+    html[data-ui-theme="firefly"] .navbar-island-plate,
+    html:not([data-ui-theme]) .navbar-island-plate {
+        transition:
+            background-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-ui-theme="firefly"] .navbar-island::before,
+    html:not([data-ui-theme]) .navbar-island::before {
+        transition: none;
+    }
+    html[data-ui-theme="firefly"] .navbar-island:hover > .navbar-island-plate,
+    html[data-ui-theme="firefly"] .navbar-island:active > .navbar-island-plate,
+    html[data-ui-theme="firefly"] .navbar-island:hover::before,
+    html[data-ui-theme="firefly"] .navbar-island:active::before,
+    html:not([data-ui-theme]) .navbar-island:hover > .navbar-island-plate,
+    html:not([data-ui-theme]) .navbar-island:active > .navbar-island-plate,
+    html:not([data-ui-theme]) .navbar-island:hover::before,
+    html:not([data-ui-theme]) .navbar-island:active::before {
+        scale: none !important;
+    }
+    .navbar-island .btn-plain {
+        transition:
+            color 0.18s ease,
+            background-color 0.22s ease,
+            box-shadow 0.22s ease;
+    }
+    .navbar-island > button.btn-plain:hover,
+    .navbar-island > button.btn-plain:active,
+    .navbar-island #scheme-switch:hover,
+    .navbar-island #scheme-switch:active,
+    .navbar-island #search-switch:hover,
+    .navbar-island #search-switch:active,
+    .navbar-menu-island .dropdown-container > .btn-plain:hover,
+    .navbar-menu-island .dropdown-container > .btn-plain:active {
+        translate: none;
+        scale: none;
+    }
+    .navbar-island #scheme-switch svg {
+        transition: none;
+    }
+    .navbar-island #scheme-switch:hover svg {
+        transform: none;
+    }
+    .navbar-menu-island .dropdown-arrow {
+        transition: none;
+    }
 }
 
 /* ============================================
@@ -254,6 +440,13 @@ html[data-wallpaper-mode="fullscreen"] #navbar[data-transparent-mode="semifull"]
     filter: none;
 }
 
+html[data-has-wallpaper] #navbar[data-transparent-mode="semifull"]:not(.scrolled) .navbar-island > .navbar-island-plate,
+html[data-wallpaper-mode="fullscreen"] #navbar[data-transparent-mode="semifull"]:not(.scrolled) .navbar-island > .navbar-island-plate,
+.is-page-transitioning[data-has-wallpaper] #navbar[data-transparent-mode="semifull"]:not(.scrolled) .navbar-island > .navbar-island-plate {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
 /* banner 模式 transparentMode="none"：导航栏不渲染任何底色
    （overlay 模式的 transparent-mode 也是 "none"，但壁纸模式不同，不会命中这条） */
 html[data-wallpaper-mode="banner"] #navbar[data-transparent-mode="none"] .navbar-island {
@@ -264,6 +457,11 @@ html[data-wallpaper-mode="banner"] #navbar[data-transparent-mode="none"] .navbar
 html[data-wallpaper-mode="banner"] #navbar[data-transparent-mode="none"] .navbar-island::before {
     backdrop-filter: none;
     filter: none;
+}
+
+html[data-wallpaper-mode="banner"] #navbar[data-transparent-mode="none"] .navbar-island > .navbar-island-plate {
+    background: transparent !important;
+    box-shadow: none !important;
 }
 
 /* ============================================
@@ -397,5 +595,155 @@ html[data-glass-distortion="on"]:not([data-wallpaper-mode="none"])
 @media (max-width: 1439px) {
     .navbar-icon {
         display: none !important;
+    }
+}
+
+/* ============================================
+ * 下拉菜单液态展开（GlassSelect 风格）：
+ * 玻璃底板从触发器中心鼓胀成整块面板（只有玻璃形变，文字不参与缩放），
+ * 颈部拉伸后收拢，选项随后逐项上浮入场；关闭沿同一条回弹曲线倒放。
+ * ============================================ */
+.navbar-menu-island .dropdown-menu {
+    --dd-origin-x: 50%;
+}
+
+/* 面板本体只负责布局与定位，玻璃视觉全部交给内部 .dropdown-glass 底板。
+   选择器带 #navbar 提高优先级，压过上面 :is(.dropdown-content, .float-panel) 的面板玻璃规则 */
+#navbar .navbar-menu-island .navbar-dropdown-content {
+    z-index: 1;
+    isolation: isolate;
+    overflow: visible;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    translate: none;
+}
+
+#navbar .navbar-menu-island .navbar-dropdown-content::before {
+    display: none !important;
+}
+
+/* 玻璃底板：与导航岛玻璃板完全同一套配方（26% 卡片底色 + 白圈内衬 + 轻投影），
+   闭合时缩在触发器中心，展开时鼓胀到整块面板并带过冲回弹 */
+#navbar .navbar-menu-island .dropdown-glass {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: var(--navbar-island-bg, color-mix(in oklch, var(--card-bg) 26%, transparent));
+    box-shadow:
+        inset 0 0 0 1.5px var(--navbar-island-ring, rgba(255, 255, 255, 0.4)),
+        0 2px 8px rgba(0, 0, 0, 0.22);
+    /* 原点落在触发器底边中心：闭合时缩成一颗贴着按钮下沿的小玻璃滴，展开时直接从按钮里鼓出来 */
+    transform-origin: var(--dd-origin-x, 50%) -8px;
+    transform: translate3d(0, 0, 0) scale(0.45, 0.2);
+    opacity: 0;
+    /* 与导航岛悬停膨胀同一条弹簧曲线：收起时同样过冲回弹 */
+    transition:
+        transform 460ms cubic-bezier(0.22, 1.9, 0.36, 1),
+        opacity 160ms ease;
+    will-change: transform, opacity;
+}
+
+/* 毛玻璃层挂在底板的 ::before 上：模糊度、饱和度与导航岛一致（--navbar-glass-blur / 1.6），
+   避免 SVG 折射滤镜直接作用到底板自身的底色 / 描边上产生撕裂 */
+#navbar .navbar-menu-island .dropdown-glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    backdrop-filter: blur(var(--navbar-glass-blur, 18px)) saturate(1.6);
+    -webkit-backdrop-filter: blur(var(--navbar-glass-blur, 18px)) saturate(1.6);
+    will-change: backdrop-filter;
+}
+
+html[data-glass-distortion="on"] #navbar .navbar-menu-island .dropdown-glass::before {
+    filter: url(#navbar-glass-distortion);
+}
+
+/* 动物岛 / 春节主题不用玻璃与折射，与 no-glass.css 保持一致 */
+html[data-ui-theme="animal-island"] #navbar .navbar-menu-island .dropdown-glass::before,
+html[data-ui-theme="spring-festival"] #navbar .navbar-menu-island .dropdown-glass::before {
+    filter: none !important;
+}
+
+#navbar .navbar-menu-island .dropdown-container:hover .dropdown-glass,
+#navbar .navbar-menu-island .dropdown-container:focus-within .dropdown-glass {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    opacity: 1;
+    transition:
+        transform 460ms cubic-bezier(0.22, 1.9, 0.36, 1),
+        opacity 100ms ease-out;
+}
+
+/* 选项只做轻量的上浮淡入，不做缩放，避免文字被拉扯 */
+.navbar-menu-island .navbar-dropdown-content .dropdown-item {
+    --dd-delay: 0ms;
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+        opacity 180ms ease var(--dd-delay),
+        translate 460ms cubic-bezier(0.22, 1.9, 0.36, 1) var(--dd-delay),
+        color 150ms ease,
+        background-color 150ms ease;
+}
+
+.navbar-menu-island .dropdown-container:hover .navbar-dropdown-content .dropdown-item,
+.navbar-menu-island .dropdown-container:focus-within .navbar-dropdown-content .dropdown-item {
+    --dd-delay: calc(130ms + var(--dd-i, 0) * 38ms);
+    opacity: 1;
+    translate: 0 0;
+}
+
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(3) {
+    --dd-i: 0;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(4) {
+    --dd-i: 1;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(5) {
+    --dd-i: 2;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(6) {
+    --dd-i: 3;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(7) {
+    --dd-i: 4;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(8) {
+    --dd-i: 5;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(9) {
+    --dd-i: 6;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(10) {
+    --dd-i: 7;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(11) {
+    --dd-i: 8;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(12) {
+    --dd-i: 9;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(13) {
+    --dd-i: 10;
+}
+.navbar-menu-island .navbar-dropdown-content > .dropdown-item:nth-child(14) {
+    --dd-i: 11;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #navbar .navbar-menu-island .dropdown-glass {
+        transform: none;
+        transition: opacity 120ms linear;
+    }
+    .navbar-menu-island .navbar-dropdown-content .dropdown-item {
+        translate: none;
+        transition: opacity 120ms linear;
     }
 }
