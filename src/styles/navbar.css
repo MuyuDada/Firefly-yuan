@@ -645,7 +645,9 @@ html[data-glass-distortion="on"]:not([data-wallpaper-mode="none"])
     transition:
         transform 460ms cubic-bezier(0.22, 1.9, 0.36, 1),
         opacity 160ms ease;
-    will-change: transform, opacity;
+    /* 只能写 transform：写 will-change: opacity 会让 .dropdown-glass 成为 backdrop root，
+       ::before 的 backdrop-filter 只能采样自身底色，生产里会退化成纯半透明色块 */
+    will-change: transform;
 }
 
 /* 毛玻璃层挂在底板的 ::before 上：模糊度、饱和度与导航岛一致（--navbar-glass-blur / 1.6），
@@ -657,8 +659,12 @@ html[data-glass-distortion="on"]:not([data-wallpaper-mode="none"])
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    backdrop-filter: blur(var(--navbar-glass-blur, 18px)) saturate(1.6);
+    /* 顺序不能反：无前缀写在前面时，Lightning CSS 压缩会把它并成只剩 -webkit- 前缀，
+       Chromium 不认 -webkit-backdrop-filter，生产构建里毛玻璃/折射会整层失效 */
     -webkit-backdrop-filter: blur(var(--navbar-glass-blur, 18px)) saturate(1.6);
+    backdrop-filter: blur(var(--navbar-glass-blur, 18px)) saturate(1.6);
+    /* 折射位移会把玻璃推进圆角弧线外的方角区域，过滤后二次裁剪（与导航岛一致） */
+    clip-path: inset(0 round var(--radius-large, 16px));
     will-change: backdrop-filter;
 }
 
